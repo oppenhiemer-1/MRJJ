@@ -25,23 +25,23 @@ const int = (lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
 const uuid = () => crypto.randomUUID();
 
 const TERRITORIES = [
-  { ar: 'Ø§Ù„ÙƒØ±Ø§Ø¯Ø©', en: 'Karrada', gov: 'Ø¨ØºØ¯Ø§Ø¯', lat: 33.3030, lng: 44.4210 },
-  { ar: 'Ø§Ù„Ù…Ù†ØµÙˆØ±', en: 'Mansour', gov: 'Ø¨ØºØ¯Ø§Ø¯', lat: 33.3260, lng: 44.3450 },
-  { ar: 'Ø²ÙŠÙˆÙ†Ø©', en: 'Zayouna', gov: 'Ø¨ØºØ¯Ø§Ø¯', lat: 33.3330, lng: 44.4560 },
-  { ar: 'Ø§Ù„Ø¬Ø§Ø¯Ø±ÙŠØ©', en: 'Jadriya', gov: 'Ø¨ØºØ¯Ø§Ø¯', lat: 33.2770, lng: 44.3870 },
-  { ar: 'Ø§Ù„Ø¨ØµØ±Ø© - Ø§Ù„Ø¹Ø´Ø§Ø±', en: 'Basra - Ashar', gov: 'Ø§Ù„Ø¨ØµØ±Ø©', lat: 30.5085, lng: 47.8250 },
-  { ar: 'Ø£Ø±Ø¨ÙŠÙ„ - Ø§Ù„Ù…Ø±ÙƒØ²', en: 'Erbil - Center', gov: 'Ø£Ø±Ø¨ÙŠÙ„', lat: 36.1900, lng: 44.0090 },
-  { ar: 'Ø§Ù„Ù†Ø¬Ù - Ø§Ù„Ù…Ø±ÙƒØ²', en: 'Najaf - Center', gov: 'Ø§Ù„Ù†Ø¬Ù', lat: 32.0000, lng: 44.3350 },
-  { ar: 'ÙƒØ±Ø¨Ù„Ø§Ø¡ - Ø§Ù„Ù…Ø±ÙƒØ²', en: 'Karbala - Center', gov: 'ÙƒØ±Ø¨Ù„Ø§Ø¡', lat: 32.6160, lng: 44.0250 },
-  { ar: 'Ø§Ù„Ù…ÙˆØµÙ„ - Ø§Ù„Ø¬Ø§Ù†Ø¨ Ø§Ù„Ø£ÙŠØ³Ø±', en: 'Mosul - East', gov: 'Ù†ÙŠÙ†ÙˆÙ‰', lat: 36.3480, lng: 43.1700 },
-  { ar: 'Ø§Ù„Ø­Ù„Ø© - Ø§Ù„Ù…Ø±ÙƒØ²', en: 'Hilla - Center', gov: 'Ø¨Ø§Ø¨Ù„', lat: 32.4830, lng: 44.4330 },
+  { ar: 'الكرادة', en: 'Karrada', gov: 'بغداد', lat: 33.3030, lng: 44.4210 },
+  { ar: 'المنصور', en: 'Mansour', gov: 'بغداد', lat: 33.3260, lng: 44.3450 },
+  { ar: 'زيونة', en: 'Zayouna', gov: 'بغداد', lat: 33.3330, lng: 44.4560 },
+  { ar: 'الجادرية', en: 'Jadriya', gov: 'بغداد', lat: 33.2770, lng: 44.3870 },
+  { ar: 'البصرة - العشار', en: 'Basra - Ashar', gov: 'البصرة', lat: 30.5085, lng: 47.8250 },
+  { ar: 'أربيل - المركز', en: 'Erbil - Center', gov: 'أربيل', lat: 36.1900, lng: 44.0090 },
+  { ar: 'النجف - المركز', en: 'Najaf - Center', gov: 'النجف', lat: 32.0000, lng: 44.3350 },
+  { ar: 'كربلاء - المركز', en: 'Karbala - Center', gov: 'كربلاء', lat: 32.6160, lng: 44.0250 },
+  { ar: 'الموصل - الجانب الأيسر', en: 'Mosul - East', gov: 'نينوى', lat: 36.3480, lng: 43.1700 },
+  { ar: 'الحلة - المركز', en: 'Hilla - Center', gov: 'بابل', lat: 32.4830, lng: 44.4330 },
 ] as const;
 
-const FIRST = ['Ø£Ø­Ù…Ø¯', 'Ù…ØµØ·ÙÙ‰', 'Ø¹Ù„ÙŠ', 'Ø­Ø³ÙŠÙ†', 'Ù…Ø­Ù…Ø¯', 'Ø¹Ù…Ø±', 'ÙŠÙˆØ³Ù', 'ÙƒØ±Ø§Ø±', 'Ø­ÙŠØ¯Ø±', 'Ø²ÙŠØ¯', 'Ø³Ø¬Ø§Ø¯', 'Ù…Ø±ØªØ¶Ù‰', 'Ø¹Ø¨Ø§Ø³', 'ÙŠØ§Ø³Ø±', 'Ø³ÙŠÙ'];
-const LAST = ['Ø¹Ù„ÙŠ', 'Ø­Ø³Ù†', 'ÙƒØ§Ø¸Ù…', 'Ø³Ø¹Ø¯', 'Ø§Ù„Ø¬Ø¨ÙˆØ±ÙŠ', 'Ø§Ù„Ø¹Ø¨ÙŠØ¯ÙŠ', 'Ø§Ù„Ø±Ø¨ÙŠØ¹ÙŠ', 'Ø§Ù„Ø³Ø§Ø¹Ø¯ÙŠ', 'Ø§Ù„ØªÙ…ÙŠÙ…ÙŠ', 'Ø§Ù„Ø­Ø³Ù†', 'Ø¬Ø§Ø³Ù…', 'Ø¹Ø¨Ø¯ Ø§Ù„Ù„Ù‡'];
-const PREFIX = ['Ø£Ø³ÙˆØ§Ù‚', 'Ù…Ø§Ø±ÙƒØª', 'Ø¨Ù‚Ø§Ù„Ø©', 'Ø³ÙˆØ¨Ø±Ù…Ø§Ø±ÙƒØª', 'Ù…Ø­Ù„Ø§Øª', 'Ù…Ø®Ø§Ø²Ù†', 'Ù…ØªØ¬Ø±'];
-const NAMES = ['Ø§Ù„Ù†Ø®ÙŠÙ„', 'Ø§Ù„Ø±Ø§ÙØ¯ÙŠÙ†', 'Ø§Ù„Ø¨Ø±ÙƒØ©', 'Ø¯Ø¬Ù„Ø©', 'Ø§Ù„ÙŠØ§Ø³Ù…ÙŠÙ†', 'Ø§Ù„Ù…Ù„ØªÙ‚Ù‰', 'Ø§Ù„Ù‡Ø¯Ù‰', 'Ø§Ù„ÙØ±Ø§Øª', 'Ø§Ù„Ø³Ù„Ø§Ù…', 'Ø§Ù„Ø£Ù…Ù„', 'Ø§Ù„Ù†ÙˆØ±', 'Ø§Ù„Ø²Ù‡Ø±Ø§Ø¡', 'Ø¨Ø§Ø¨Ù„', 'Ø³ÙˆÙ…Ø±', 'Ø§Ù„ÙƒÙˆØ«Ø±', 'Ø§Ù„Ø±ÙŠØ§Ù†', 'Ø§Ù„ÙˆØ§Ø­Ø©', 'Ø§Ù„Ù…Ø¯ÙŠÙ†Ø©', 'Ø§Ù„Ø¬ÙˆÙ‡Ø±Ø©', 'Ø§Ù„Ø®ÙŠØ±'];
-const STREETS = ['Ø´Ø§Ø±Ø¹ Ù¦Ù¢', 'Ø´Ø§Ø±Ø¹ Ø§Ù„Ø±Ø¨ÙŠØ¹ÙŠ', 'Ø´Ø§Ø±Ø¹ ÙÙ„Ø³Ø·ÙŠÙ†', 'Ø´Ø§Ø±Ø¹ Ø§Ù„Ø£Ù…ÙŠØ±Ø§Øª', 'Ø§Ù„Ø³ÙˆÙ‚ Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠ', 'Ø´Ø§Ø±Ø¹ Ø§Ù„Ù…Ø·Ø§Ø±', 'Ø§Ù„Ø´Ø§Ø±Ø¹ Ø§Ù„ØªØ¬Ø§Ø±ÙŠ', 'Ø´Ø§Ø±Ø¹ Ø§Ù„Ø¬Ø§Ù…Ø¹Ø©'];
+const FIRST = ['أحمد', 'مصطفى', 'علي', 'حسين', 'محمد', 'عمر', 'يوسف', 'كرار', 'حيدر', 'زيد', 'سجاد', 'مرتضى', 'عباس', 'ياسر', 'سيف'];
+const LAST = ['علي', 'حسن', 'كاظم', 'سعد', 'الجبوري', 'العبيدي', 'الربيعي', 'الساعدي', 'التميمي', 'الحسن', 'جاسم', 'عبد الله'];
+const PREFIX = ['أسواق', 'ماركت', 'بقالة', 'سوبرماركت', 'محلات', 'مخازن', 'متجر'];
+const NAMES = ['النخيل', 'الرافدين', 'البركة', 'دجلة', 'الياسمين', 'الملتقى', 'الهدى', 'الفرات', 'السلام', 'الأمل', 'النور', 'الزهراء', 'بابل', 'سومر', 'الكوثر', 'الريان', 'الواحة', 'المدينة', 'الجوهرة', 'الخير'];
+const STREETS = ['شارع ٦٢', 'شارع الربيعي', 'شارع فلسطين', 'شارع الأميرات', 'السوق الرئيسي', 'شارع المطار', 'الشارع التجاري', 'شارع الجامعة'];
 const SIZES = ['large', 'medium', 'medium', 'small', 'small', 'small'];
 const CATEGORIES = ['category_a', 'category_a', 'category_b', 'category_c'];
 const ROLES = ['owner', 'owner', 'manager', 'employee'];
@@ -52,7 +52,7 @@ const jitter = (c: { lat: number; lng: number }, km: number) => {
   const a = rnd() * 2 * Math.PI;
   return { lat: c.lat + (r / 111) * Math.cos(a), lng: c.lng + (r / (111 * Math.cos((c.lat * Math.PI) / 180))) * Math.sin(a) };
 };
-/** Iraq-local wall clock on a given day offset â†’ UTC Date. */
+/** Iraq-local wall clock on a given day offset → UTC Date. */
 const localTime = (dayOffset: number, h: number, m: number) => {
   const d = new Date();
   d.setUTCHours(0, 0, 0, 0);
@@ -75,7 +75,7 @@ async function insertRows(client: pg.Client, table: string, cols: string[], type
 }
 
 async function main() {
-  if (DEMO_PASSWORD.length < 8) throw new Error('Set DEMO_PASSWORD (8+ chars) in .env â€” it is the password of every demo rep/supervisor.');
+  if (DEMO_PASSWORD.length < 8) throw new Error('Set DEMO_PASSWORD (8+ chars) in .env — it is the password of every demo rep/supervisor.');
   const client = new pg.Client({ connectionString: config.DATABASE_URL });
   await client.connect();
   await client.query('begin');
@@ -111,7 +111,7 @@ async function seed(client: pg.Client) {
       skipped = true;
       return;
     }
-    console.log('Resetting demo dataâ€¦');
+    console.log('Resetting demo data…');
     await client.query(`truncate audit_log, processed_ops, tasks, targets, photos, visits, store_contacts, stores,
       location_points, rep_last_location, tracking_events, shifts, user_territories, territories cascade`);
     await client.query(`delete from refresh_tokens where user_id in (select id from users where role <> 'admin')`);
@@ -124,7 +124,7 @@ async function seed(client: pg.Client) {
   const pwHash = await hashPassword(DEMO_PASSWORD);
   const now = new Date();
 
-  console.log('Territories, supervisors, repsâ€¦');
+  console.log('Territories, supervisors, reps…');
   const terr = TERRITORIES.map((t) => ({ ...t, id: uuid() }));
   await insertRows(client, 'territories', ['id', 'name_ar', 'name_en', 'governorate'], ['uuid', 'text', 'text', 'text'],
     terr.map((t) => [t.id, t.ar, t.en, t.gov]));
@@ -146,7 +146,7 @@ async function seed(client: pg.Client) {
   for (const r of reps) supTerr.add(`${r.sup}|${r.terr.id}`);
   await insertRows(client, 'user_territories', ['user_id', 'territory_id'], ['uuid', 'uuid'], [...supTerr].map((k) => k.split('|')));
 
-  console.log(`${STORES} storesâ€¦`);
+  console.log(`${STORES} stores…`);
   const repsByTerr = new Map<string, typeof reps>();
   for (const r of reps) { const l = repsByTerr.get(r.terr.id) ?? []; l.push(r); repsByTerr.set(r.terr.id, l); }
   type S = { id: string; terr: string; rep: string; lat: number; lng: number; name: string; phone: string; created: Date };
@@ -159,7 +159,7 @@ async function seed(client: pg.Client) {
     const rep = pick(repsByTerr.get(t.id)!);
     const dup = i > 100 && rnd() < 0.01 ? stores[int(0, stores.length - 1)] : undefined;
     const sameTerrDup = dup && dup.terr === t.id ? dup : undefined;
-    const p = sameTerrDup ? jitter(sameTerrDup, 0.015) : jitter(t, t.gov === 'Ø¨ØºØ¯Ø§Ø¯' ? 3.5 : 6);
+    const p = sameTerrDup ? jitter(sameTerrDup, 0.015) : jitter(t, t.gov === 'بغداد' ? 3.5 : 6);
     const name = sameTerrDup ? sameTerrDup.name : `${pick(PREFIX)} ${pick(NAMES)}${rnd() < 0.3 ? ` ${int(1, 9)}` : ''}`;
     const created = new Date(now.getTime() - rnd() * 120 * 86400_000);
     const size = pick(SIZES);
@@ -168,9 +168,9 @@ async function seed(client: pg.Client) {
     const s: S = { id: uuid(), terr: t.id, rep: rep.id, lat: p.lat, lng: p.lng, name, phone: sameTerrDup && rnd() < 0.5 ? sameTerrDup.phone : phone(), created };
     stores.push(s);
     storeRows.push([
-      s.id, name, t.id, `${t.ar}ØŒ ${pick(STREETS)}`, `SRID=4326;POINT(${p.lng} ${p.lat})`, int(4, 20), size, pick(CATEGORIES),
+      s.id, name, t.id, `${t.ar}، ${pick(STREETS)}`, `SRID=4326;POINT(${p.lng} ${p.lat})`, int(4, 20), size, pick(CATEGORIES),
       size === 'large', rnd() < 0.04, int(1, 5), status, status === 'pending' ? null : adminId, status === 'pending' ? null : new Date(created.getTime() + 86400_000),
-      status === 'rejected' ? 'Ø¨ÙŠØ§Ù†Ø§Øª ØºÙŠØ± Ù…ÙƒØªÙ…Ù„Ø©' : null, rep.id, rep.id, rep.id, created, created,
+      status === 'rejected' ? 'بيانات غير مكتملة' : null, rep.id, rep.id, rep.id, created, created,
     ]);
     contactRows.push([uuid(), s.id, `${pick(FIRST)} ${pick(LAST)}`, s.phone, pick(ROLES), true, rep.id, rep.id, created, created]);
     if (rnd() < 0.3) contactRows.push([uuid(), s.id, `${pick(FIRST)} ${pick(LAST)}`, phone(), 'employee', false, rep.id, rep.id, created, created]);
@@ -188,7 +188,7 @@ async function seed(client: pg.Client) {
   await insertRows(client, 'photos', ['id', 'store_id', 'kind', 'taken_at', 'created_by', 'created_at', 'updated_at'],
     ['uuid', 'uuid', 'text', 'timestamptz', 'uuid', 'timestamptz', 'timestamptz'], photoRows);
 
-  console.log(`${DAYS} days of shifts, visits and tracksâ€¦`);
+  console.log(`${DAYS} days of shifts, visits and tracks…`);
   const storesByRepTerr = new Map<string, S[]>();
   for (const s of stores) { const l = storesByRepTerr.get(s.terr) ?? []; l.push(s); storesByRepTerr.set(s.terr, l); }
   const nowMs = now.getTime();
@@ -239,7 +239,7 @@ async function seed(client: pg.Client) {
           uuid(), store.id, rep.id, checkIn, `SRID=4326;POINT(${store.lng + (rnd() - 0.5) * 0.0004} ${store.lat + (rnd() - 0.5) * 0.0004})`,
           int(4, 15), int(3, 60), open ? null : new Date(autoClosed ? t + 240 * 60_000 : outMs),
           open ? null : `SRID=4326;POINT(${store.lng} ${store.lat})`, open ? null : int(1, 5),
-          open ? null : pick(['Ø²ÙŠØ§Ø±Ø© Ø¯ÙˆØ±ÙŠØ©ØŒ Ø§Ù„Ù…Ø§Ù„Ùƒ Ù…ØªØ¹Ø§ÙˆÙ†', 'ØªÙ… ØªØ­Ø¯ÙŠØ« Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„ØªÙˆØ§ØµÙ„', 'Ø·Ù„Ø¨ Ø²ÙŠØ§Ø±Ø© Ù„Ø§Ø­Ù‚Ø©', 'Ø§Ù„Ù…ØªØ¬Ø± Ù…ØºÙ„Ù‚ Ø¬Ø²Ø¦ÙŠØ§Ù‹', 'ØªÙ… ØªØµÙˆÙŠØ± Ø§Ù„ÙˆØ§Ø¬Ù‡Ø©']),
+          open ? null : pick(['زيارة دورية، المالك متعاون', 'تم تحديث معلومات التواصل', 'طلب زيارة لاحقة', 'المتجر مغلق جزئياً', 'تم تصوير الواجهة']),
           autoClosed, checkIn, open ? checkIn : new Date(outMs),
         ]);
         // Stationary heartbeat every 5 minutes during the visit.
@@ -269,9 +269,9 @@ async function seed(client: pg.Client) {
   }
   console.log(`\n${visitCount} visits, ${pointCount} location points`);
 
-  console.log('Tasks and targetsâ€¦');
+  console.log('Tasks and targets…');
   const taskRows: unknown[][] = [];
-  const titles = ['ØªØ­Ø¯ÙŠØ« ØµÙˆØ± Ø§Ù„Ù…ØªØ¬Ø±', 'Ø²ÙŠØ§Ø±Ø© Ù…ØªØ§Ø¨Ø¹Ø©', 'Ø§Ù„ØªØ­Ù‚Ù‚ Ù…Ù† Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„ØªÙˆØ§ØµÙ„', 'ØªØºØ·ÙŠØ© Ø§Ù„Ù…Ù†Ø·Ù‚Ø©', 'ØªØ­Ø¯ÙŠØ« ØªØµÙ†ÙŠÙ Ø§Ù„Ù…ØªØ¬Ø±'];
+  const titles = ['تحديث صور المتجر', 'زيارة متابعة', 'التحقق من بيانات التواصل', 'تغطية المنطقة', 'تحديث تصنيف المتجر'];
   for (const rep of reps) {
     const pool = storesByRepTerr.get(rep.terr.id)!;
     for (let k = 0; k < 12; k++) {
@@ -281,7 +281,7 @@ async function seed(client: pg.Client) {
       const status = rnd() < 0.55 ? 'open' : rnd() < 0.9 ? 'done' : 'cancelled';
       const created = localTime(int(-20, -1), 9, 0);
       taskRows.push([
-        uuid(), type, `${pick(titles)} Â· ${type === 'cover_territory' ? rep.terr.ar : store.name}`, 'ÙŠØ±Ø¬Ù‰ Ø¥Ù†Ø¬Ø§Ø² Ø§Ù„Ù…Ù‡Ù…Ø© ÙˆØªØµÙˆÙŠØ± Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© Ø¨ÙˆØ¶ÙˆØ­.',
+        uuid(), type, `${pick(titles)} · ${type === 'cover_territory' ? rep.terr.ar : store.name}`, 'يرجى إنجاز المهمة وتصوير الواجهة بوضوح.',
         rep.id, rep.sup, type === 'cover_territory' ? null : store.id, type === 'cover_territory' ? rep.terr.id : null,
         pick(['low', 'normal', 'normal', 'high']), due, status, status === 'done' ? localTime(int(-9, 0), 15, 0) : null, created, created,
       ]);

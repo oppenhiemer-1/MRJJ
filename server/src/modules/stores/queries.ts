@@ -103,25 +103,27 @@ export async function findDuplicates(
   limit: number,
   after: { a: string; b: string } | null,
 ): Promise<DuplicatePair[]> {
-  const scope = visible === null ? sql`true` : sql`s.territory_id = any(${visible.length ? visible : ['00000000-0000-0000-0000-000000000000']}::uuid[])`;
+  const ids = visible === null ? null : visible.length ? visible : ['00000000-0000-0000-0000-000000000000'];
+  // Joins stores directly (not through a CTE) so the proximity self-join can use the GiST index on location.
+  const live = (alias: 'a' | 'b') =>
+    ids === null
+      ? sql`${sql.ref(`${alias}.deleted_at`)} is null and ${sql.ref(`${alias}.merged_into`)} is null`
+      : sql`${sql.ref(`${alias}.deleted_at`)} is null and ${sql.ref(`${alias}.merged_into`)} is null and ${sql.ref(`${alias}.territory_id`)} = any(${ids}::uuid[])`;
   const afterCond = after ? sql`(p.a_id, p.b_id) > (${after.a}::uuid, ${after.b}::uuid)` : sql`true`;
   const res = await sql<DuplicatePair>`
-    with active as (
-      select s.id, s.name, s.location from stores s
-      where s.deleted_at is null and s.merged_into is null and ${scope}
-    ),
-    by_phone as (
+    with by_phone as (
       select distinct least(ca.store_id, cb.store_id) as a_id, greatest(ca.store_id, cb.store_id) as b_id, 'phone'::text as reason
       from store_contacts ca
       join store_contacts cb on cb.phone = ca.phone and cb.store_id <> ca.store_id and cb.deleted_at is null
-      where ca.deleted_at is null
-        and ca.store_id in (select id from active) and cb.store_id in (select id from active)
+      join stores a on a.id = ca.store_id
+      join stores b on b.id = cb.store_id
+      where ca.deleted_at is null and ${live('a')} and ${live('b')}
     ),
     by_place as (
       select a.id as a_id, b.id as b_id, 'proximity'::text as reason
-      from active a
-      join active b on a.id < b.id and ST_DWithin(a.location, b.location, ${radiusM})
-      where similarity(a.name, b.name) > ${minSimilarity}
+      from stores a
+      join stores b on b.id > a.id and ST_DWithin(a.location, b.location, ${radiusM})
+      where ${live('a')} and ${live('b')} and similarity(a.name, b.name) > ${minSimilarity}
     ),
     pairs as (
       select a_id, b_id, min(reason) as reason from (select * from by_phone union all select * from by_place) x group by a_id, b_id
