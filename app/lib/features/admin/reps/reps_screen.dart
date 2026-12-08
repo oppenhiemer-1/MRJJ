@@ -227,7 +227,7 @@ class _RepsScreenState extends ConsumerState<RepsScreen> {
                       BrandColumn(
                         label: l.colToday,
                         flex: 2,
-                        cell: (u) => cellText(u.role == Role.rep ? l.todayCounts(u.visitsToday, u.storesToday) : l.none),
+                        cell: (u) => cellText(u.role == Role.rep ? l.todayCounts(context.n(u.visitsToday), context.n(u.storesToday)) : l.none),
                       ),
                       BrandColumn(label: l.colLastSeen, flex: 2, cell: (u) => cellText(context.ago(u.lastSeenAt), color: BrandTokens.mute)),
                       BrandColumn(

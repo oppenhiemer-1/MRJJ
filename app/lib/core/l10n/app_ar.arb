@@ -38,7 +38,7 @@
   "@minChars": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -84,7 +84,7 @@
   "@pendingApprovalsTip": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -128,7 +128,7 @@
   "@kpiNewPending": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -205,7 +205,7 @@
   "@staleFilter": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -214,7 +214,7 @@
   "@selectedCount": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -222,7 +222,7 @@
   "@approveSelected": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -424,7 +424,7 @@
   "@repVisitsToday": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -442,7 +442,7 @@
   "@visitsN": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -500,10 +500,10 @@
   "@todayCounts": {
     "placeholders": {
       "v": {
-        "type": "int"
+        "type": "String"
       },
       "s": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -596,10 +596,10 @@
   "@tasksSubtitle": {
     "placeholders": {
       "open": {
-        "type": "int"
+        "type": "String"
       },
       "overdue": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -652,7 +652,7 @@
   "@assigneesCount": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -669,7 +669,7 @@
   "@taskCount": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -757,7 +757,7 @@
   "@coverageDays": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -765,7 +765,7 @@
   "@staleDays": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -840,7 +840,7 @@
   "@agoMinutes": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -848,7 +848,7 @@
   "@agoHours": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -856,7 +856,7 @@
   "@agoDays": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -864,7 +864,7 @@
   "@durationMin": {
     "placeholders": {
       "n": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -872,10 +872,10 @@
   "@durationHM": {
     "placeholders": {
       "h": {
-        "type": "int"
+        "type": "String"
       },
       "m": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

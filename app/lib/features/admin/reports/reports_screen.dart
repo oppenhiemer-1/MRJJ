@@ -301,7 +301,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         return _chartFrame(
           context,
           title: l.chartCoverage,
-          legend: Text(l.coverageDays(presetRange(_applied.range).duration.inDays + 1), style: BrandText.caption()),
+          legend: Text(l.coverageDays(context.n(presetRange(_applied.range).duration.inDays + 1)), style: BrandText.caption()),
           total: _total(l.pctValue(context.pct(stores == 0 ? 0 : double.parse((visited / stores * 100).toStringAsFixed(1)))), l.avgCoverage),
           plot: ListView(children: [
             for (final r in rows)

@@ -35,8 +35,16 @@ Each milestone's acceptance checks were run against that commit.
 - Backend runs locally against PostgreSQL 16 + PostGIS 3.7 with the demo seed.
 
 ### Not done / blocked
-- Visual verification captures and compare passes (`design/actual/`, `design/DIFF.md` pass log): Smart App Control
-  on the dev machine blocks the unsigned release build from launching. The capture script is ready.
-- Release-build login and per-section smoke test: blocked by the same issue.
 - `docker compose up` not run here (Docker isn't installed on this machine); the stack was run natively instead.
-- MSIX is unsigned (publisher `CN=MRJ`); needs a code-signing certificate for normal installs.
+- MSIX is unsigned (publisher `CN=MRJ`); `app/tool/build_msix.ps1 -Thumbprint/-PfxPath` signs it once a certificate exists.
+
+## Visual verification (2026-12-08)
+
+Smart App Control was turned off by the user, so the release build runs. All screens captured at 1440x900 and
+compared with Figma over two passes (`design/DIFF.md`). Bugs found and fixed along the way:
+- Demo seed's Arabic was double-encoded, so every name showed as mojibake; fixed and reseeded.
+- Duplicate detection took 16+ minutes on 50k stores (CTE self-join skipped the spatial index); now under 1 s.
+- Map drew thousands of overlapping pins at street zoom; now always grid-clustered.
+- Demo shifts stayed open after the work day, so every rep showed "signal lost" in the evening.
+- Numbers inside translated messages used Western digits; bell badge overflowed; modal button order and map/rep-profile
+  layout corrected to Figma.

@@ -206,7 +206,8 @@ async function seed(client: pg.Client) {
       if (shiftStart.getTime() > nowMs) continue;
       const plannedEnd = localTime(d, 17, int(0, 40));
       const today = d === 0;
-      const ended = today ? null : plannedEnd;
+      // Today's shift stays open only while the working day is still running.
+      const ended = today && plannedEnd.getTime() > nowMs ? null : plannedEnd;
       const horizon = Math.min(plannedEnd.getTime(), nowMs);
       const shiftId = uuid();
       shiftRows.push([shiftId, rep.id, shiftStart, ended, shiftStart]);

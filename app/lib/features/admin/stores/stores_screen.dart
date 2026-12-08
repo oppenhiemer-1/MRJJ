@@ -230,7 +230,7 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
                 label: l.anyVisit,
                 allLabel: l.anyVisit,
                 value: f.staleDays,
-                options: [for (final d in {7, staleDays, 60, 90}) (d, l.staleFilter(d))],
+                options: [for (final d in {7, staleDays, 60, 90}) (d, l.staleFilter(context.n(d)))],
                 onSelected: (v) => _setFilter(f.copyWith(staleDays: () => v)),
               ),
             ]),
@@ -271,14 +271,14 @@ class _StoresScreenState extends ConsumerState<StoresScreen> {
           height: BrandTokens.controlHeight,
           child: Row(children: [
             if (_checked.isNotEmpty) ...[
-              DotLabel(label: l.selectedCount(_checked.length), color: BrandTokens.yellow, style: BrandText.cellStrong(BrandTokens.yellow)),
+              DotLabel(label: l.selectedCount(context.n(_checked.length)), color: BrandTokens.yellow, style: BrandText.cellStrong(BrandTokens.yellow)),
               const SizedBox(width: BrandTokens.s12),
               TextButton(onPressed: () => setState(_checked.clear), child: Text(l.clearSelection, style: BrandText.caption())),
             ] else
               Text(l.showingOf(context.n(_rows.length), context.n(_count?.total ?? _rows.length)), style: BrandText.caption()),
             const Spacer(),
             BrandButton(
-              label: l.approveSelected(_checked.length),
+              label: l.approveSelected(context.n(_checked.length)),
               onPressed: _checked.isEmpty ? null : _bulkApprove,
               busy: _bulkBusy,
             ),

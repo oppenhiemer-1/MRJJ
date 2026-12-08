@@ -60,10 +60,11 @@ class BrandModal extends StatelessWidget {
               const SizedBox(height: BrandTokens.s16),
               SizedBox(
                 height: BrandTokens.controlHeight,
+                // Callers pass [cancel, …, primary]; Figma puts the primary on the start side and cancel at the far end.
                 child: Row(children: [
-                  for (var i = 0; i < actions.length; i++) ...[
+                  for (final (i, a) in actions.reversed.indexed) ...[
                     if (i == actions.length - 1 && actions.length > 1) const Spacer() else if (i > 0) const SizedBox(width: BrandTokens.s10),
-                    actions[i],
+                    a,
                   ],
                 ]),
               ),

@@ -43,6 +43,9 @@ class RepProfileScreen extends ConsumerWidget {
           title: l.repProfileTitle,
           subtitle: l.breadcrumb(l.navReps, user?.fullName ?? ''),
           actions: [
+            // Figma 3:17: primary action nearest the title, then the map link.
+            BrandButton(label: l.assignTask, onPressed: () => context.go('${Routes.tasks}?new_for=$repId')),
+            BrandButton.secondary(label: l.viewOnMap, onPressed: () => context.go('${Routes.map}?rep=$repId')),
             if (user != null)
               PopupMenuButton<String>(
                 tooltip: '',
@@ -61,8 +64,6 @@ class RepProfileScreen extends ConsumerWidget {
                   child: const Icon(Icons.more_horiz, color: BrandTokens.white),
                 ),
               ),
-            BrandButton.secondary(label: l.viewOnMap, onPressed: () => context.go('${Routes.map}?rep=$repId')),
-            BrandButton(label: l.assignTask, onPressed: () => context.go('${Routes.tasks}?new_for=$repId')),
           ],
         ),
         const SizedBox(height: BrandTokens.sectionGap),

@@ -15,6 +15,7 @@ param(
   [int]$WaitSeconds = 7
 )
 $ErrorActionPreference = 'Stop'
+$Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ })   # -File passes "a,b" as one string
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
@@ -35,6 +36,21 @@ public static class Win {
 '@
 # Measure in physical pixels (per-monitor aware v2), not the 96-dpi virtualised values.
 [Win]::SetProcessDpiAwarenessContext([IntPtr](-4)) | Out-Null
+
+Add-Type -AssemblyName System.Windows.Forms
+
+# Client area of a window as a physical-pixel bitmap, plus its on-screen top edge.
+function Get-ClientShot([IntPtr]$h) {
+  $wr = New-Object Win+RECT; [Win]::GetWindowRect($h, [ref]$wr) | Out-Null
+  $cr = New-Object Win+RECT; [Win]::GetClientRect($h, [ref]$cr) | Out-Null
+  $o = New-Object Win+POINT; [Win]::ClientToScreen($h, [ref]$o) | Out-Null
+  $full = New-Object System.Drawing.Bitmap ($wr.R - $wr.L), ($wr.B - $wr.T)
+  $g = [System.Drawing.Graphics]::FromImage($full)
+  $hdc = $g.GetHdc(); [Win]::PrintWindow($h, $hdc, 2) | Out-Null; $g.ReleaseHdc($hdc); $g.Dispose()
+  $src = New-Object System.Drawing.Rectangle ($o.X - $wr.L), ($o.Y - $wr.T), $cr.R, $cr.B
+  $bmp = $full.Clone($src, $full.PixelFormat); $full.Dispose()
+  [pscustomobject]@{ Bitmap = $bmp; ScreenY = $o.Y }
+}
 
 if (-not (Test-Path $Exe)) { throw "Release build not found: $Exe (run flutter build windows --release)" }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
@@ -86,20 +102,27 @@ foreach ($name in $screens.Keys) {
   [Win]::SetForegroundWindow($h) | Out-Null
   Start-Sleep -Seconds $WaitSeconds
 
-  $wr = New-Object Win+RECT; [Win]::GetWindowRect($h, [ref]$wr) | Out-Null
-  $cr = New-Object Win+RECT; [Win]::GetClientRect($h, [ref]$cr) | Out-Null
-  $o = New-Object Win+POINT; [Win]::ClientToScreen($h, [ref]$o) | Out-Null
-  $full = New-Object System.Drawing.Bitmap ($wr.R - $wr.L), ($wr.B - $wr.T)
-  $g = [System.Drawing.Graphics]::FromImage($full)
-  $hdc = $g.GetHdc(); [Win]::PrintWindow($h, $hdc, 2) | Out-Null; $g.ReleaseHdc($hdc); $g.Dispose()
-
-  $cw = $cr.R; $ch = $cr.B
+  # On small screens the window extends past the bottom edge, and that part isn't always repainted.
+  # Take one shot with the window flush to the top and one flush to the bottom, then stitch them.
+  $client = Get-ClientShot $h
+  $cw = $client.Bitmap.Width; $ch = $client.Bitmap.Height
+  $screenH = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height
+  $split = $screenH - $client.ScreenY            # client rows below this were off-screen
+  if ($split -lt $ch) {
+    $wr = New-Object Win+RECT; [Win]::GetWindowRect($h, [ref]$wr) | Out-Null
+    [Win]::SetWindowPos($h, [IntPtr]::Zero, $wr.L, $wr.T - ($ch - $split), 0, 0, 0x0001 -bor 0x0004) | Out-Null
+    Start-Sleep -Milliseconds 2500
+    $lower = Get-ClientShot $h
+    $g = [System.Drawing.Graphics]::FromImage($client.Bitmap)
+    $band = New-Object System.Drawing.Rectangle 0, $split, $cw, ($ch - $split)
+    $g.DrawImage($lower.Bitmap, $band, $band, [System.Drawing.GraphicsUnit]::Pixel)
+    $g.Dispose(); $lower.Bitmap.Dispose()
+  }
   $out = New-Object System.Drawing.Bitmap 1440, 900
   $g = [System.Drawing.Graphics]::FromImage($out)
   $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
-  $src = New-Object System.Drawing.Rectangle ($o.X - $wr.L), ($o.Y - $wr.T), $cw, $ch
-  $g.DrawImage($full, (New-Object System.Drawing.Rectangle 0, 0, 1440, 900), $src, [System.Drawing.GraphicsUnit]::Pixel)
-  $g.Dispose(); $full.Dispose()
+  $g.DrawImage($client.Bitmap, (New-Object System.Drawing.Rectangle 0, 0, 1440, 900), (New-Object System.Drawing.Rectangle 0, 0, $cw, $ch), [System.Drawing.GraphicsUnit]::Pixel)
+  $g.Dispose(); $client.Bitmap.Dispose()
   $file = Join-Path $OutDir "$name.png"
   $out.Save($file, [System.Drawing.Imaging.ImageFormat]::Png); $out.Dispose()
   "{0,-16} client {1}x{2} -> {3}" -f $name, $cw, $ch, $file

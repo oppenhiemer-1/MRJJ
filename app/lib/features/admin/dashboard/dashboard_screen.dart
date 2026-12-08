@@ -107,7 +107,7 @@ class _Body extends ConsumerWidget {
         kpi(l.kpiActiveReps, '${context.n(k.i('active_reps'))} / ${context.n(k.i('total_reps'))}', l.kpiActiveShare(context.pct(activeShare.round())),
             BrandTokens.success, () => context.go(Routes.map)),
         const SizedBox(width: BrandTokens.cardGap),
-        kpi(l.kpiPending, context.n(k.i('pending')), l.kpiNewPending(k.i('new_pending')), BrandTokens.success,
+        kpi(l.kpiPending, context.n(k.i('pending')), l.kpiNewPending(context.n(k.i('new_pending'))), BrandTokens.success,
             () => context.go('${Routes.stores}?status=pending')),
       ]),
       const SizedBox(height: BrandTokens.sectionGap),

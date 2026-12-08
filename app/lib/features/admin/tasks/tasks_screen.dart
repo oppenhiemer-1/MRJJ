@@ -197,7 +197,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               onSelected: (v) => _set(() => _rep = v),
             ),
             const Spacer(),
-            if (_summary != null) Text(l.tasksSubtitle(_summary!.i('open'), _summary!.i('overdue')), style: BrandText.cell(BrandTokens.mute)),
+            if (_summary != null) Text(l.tasksSubtitle(context.n(_summary!.i('open')), context.n(_summary!.i('overdue'))), style: BrandText.cell(BrandTokens.mute)),
           ]),
         ),
         const SizedBox(height: BrandTokens.sectionGap),

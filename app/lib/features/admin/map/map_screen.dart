@@ -172,9 +172,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         const SizedBox(height: BrandTokens.sectionGap),
         Expanded(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: _mapCard(context)),
-            const SizedBox(width: BrandTokens.s16),
+            // Figma 3:765: rep list on the start side, map filling the rest.
             SizedBox(width: 326, child: _repList(context, active, lost)),
+            const SizedBox(width: BrandTokens.s16),
+            Expanded(child: _mapCard(context)),
           ]),
         ),
       ]),

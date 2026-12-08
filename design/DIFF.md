@@ -5,18 +5,16 @@ Reference: `design/figma/<screen>.png`. App: `design/actual/<screen>.png` from `
 
 ## Verification status
 
-**Captures pending.** On the development machine Windows Smart App Control blocks the unsigned release build
-(Code Integrity event 3077), so `design/actual/` is empty and the two compare/fix passes per screen haven't run yet.
-The screens were built against the per-frame Figma specs in `design/figma/*.md` and the reference renders.
-When the app can run (Smart App Control off, a signed build, or another machine), run:
+Captured with `design/capture.ps1` on 2026-12-08 (release build, seeded data, 1080p display at 125%; the script
+stitches two shots when the window is taller than the screen). Two passes per screen with a Figma frame; see the log
+at the end.
 
 ```powershell
 # once, signed out:
 powershell -ExecutionPolicy Bypass -File design\capture.ps1 -Only login
-# sign in as admin, close the app, then:
+# signed in:
 powershell -ExecutionPolicy Bypass -File design\capture.ps1
 ```
-
 ## Intentional differences (kept; reasons in DECISIONS.md)
 
 ### All screens
@@ -49,14 +47,17 @@ powershell -ExecutionPolicy Bypass -File design\capture.ps1
 
 ## Pass log
 
-| Screen | Pass 1 | Pass 2 |
+| Screen | Pass 1 (found → fixed) | Pass 2 |
 |---|---|---|
-| login | pending | pending |
-| dashboard | pending | pending |
-| stores | pending | pending |
-| map | pending | pending |
-| rep_profile | pending | pending |
-| tasks | pending | pending |
-| tasks_new_modal | pending | pending |
-| reports | pending | pending |
-| components | pending | pending |
+| login | matches layout (logo, card, fields, language toggle) | — |
+| dashboard | bell badge overflowed with full count → capped at 99+; Western digits in KPI caption → all message numbers now locale-formatted | matches |
+| stores | matches (pill colours checked against Figma); extra filters/duplicates button intentional | matches |
+| map | thousands of overlapping pins → always grid-cluster; rep list on wrong side → moved to start side; all reps "signal lost" after hours → demo shifts closed at end of day | matches, clusters readable |
+| rep_profile | action order reversed → primary next to title; durations in Western digits → fixed | matches |
+| tasks | matches; per-column add button present at end of each list | matches |
+| tasks_new_modal | footer buttons reversed → primary on start side (all modals); type chips stretched full-width → chips hug labels | matches |
+| reports | matches (target-outline bars, KPI block, table, totals); PDF export intentionally omitted | — |
+| components | all Figma components present in brand styling | — |
+
+Login, reports and components needed no fixes in pass 1, so they have no second pass. Screens without a Figma frame
+(duplicates, reps, targets, settings) are captured in `design/actual/` but were not reviewed against a reference.

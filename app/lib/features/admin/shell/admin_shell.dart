@@ -143,6 +143,9 @@ class _NavTile extends StatelessWidget {
 }
 
 /// Pending-approval count for the bell in the top bar.
+/// Largest number the bell badge shows before switching to "99+".
+const _badgeCap = 99;
+
 final pendingCountProvider = FutureProvider.autoDispose<int>((ref) async {
   final c = await ref.watch(adminApiProvider).storeCount(const StoreFilter(status: 'pending'));
   return c.pending;
@@ -202,7 +205,7 @@ class _TopBarState extends ConsumerState<_TopBar> {
         ),
         const SizedBox(width: 22),
         Tooltip(
-          message: l.pendingApprovalsTip(pending),
+          message: l.pendingApprovalsTip(context.n(pending)),
           child: InkWell(
             borderRadius: BorderRadius.circular(BrandTokens.radiusField),
             onTap: () => context.go('${Routes.stores}?status=pending'),
@@ -212,7 +215,8 @@ class _TopBarState extends ConsumerState<_TopBar> {
                 isLabelVisible: pending > 0,
                 backgroundColor: BrandTokens.orange,
                 textColor: BrandTokens.ink,
-                label: Text(context.n(pending)),
+                // Full count is in the tooltip; the badge stays icon-sized.
+                label: Text(pending > _badgeCap ? '${context.n(_badgeCap)}+' : context.n(pending)),
                 child: const BrandIcon('bell', size: 20),
               ),
             ),

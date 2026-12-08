@@ -80,13 +80,13 @@ class BrandChip extends StatelessWidget {
           duration: BrandTokens.motion,
           height: BrandTokens.chipHeight,
           padding: const EdgeInsets.symmetric(horizontal: BrandTokens.s16),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? BrandTokens.yellow : Colors.transparent,
             borderRadius: BorderRadius.circular(BrandTokens.radiusControl),
             border: Border.all(color: selected ? BrandTokens.yellow : BrandTokens.ink3, width: 1.5),
           ),
-          child: Text(label, style: BrandText.cellStrong(selected ? BrandTokens.ink : BrandTokens.white)),
+          // widthFactor 1: hug the label instead of filling the parent's width.
+          child: Center(widthFactor: 1, child: Text(label, style: BrandText.cellStrong(selected ? BrandTokens.ink : BrandTokens.white))),
         ),
       );
 }

@@ -31,15 +31,15 @@ extension L10nX on BuildContext {
     if (t == null) return l.none;
     final d = DateTime.now().difference(t);
     if (d.inMinutes < 1) return l.agoNow;
-    if (d.inHours < 1) return l.agoMinutes(d.inMinutes);
-    if (d.inDays < 1) return l.agoHours(d.inHours);
-    return l.agoDays(d.inDays);
+    if (d.inHours < 1) return l.agoMinutes(n(d.inMinutes));
+    if (d.inDays < 1) return l.agoHours(n(d.inHours));
+    return l.agoDays(n(d.inDays));
   }
 
   String duration(Duration? d) {
     if (d == null) return l.none;
     final m = d.inMinutes;
-    return m < 60 ? l.durationMin(m) : l.durationHM(m ~/ 60, m % 60);
+    return m < 60 ? l.durationMin(n(m)) : l.durationHM(n(m ~/ 60), n(m % 60));
   }
 
   String errorText(Object error) {

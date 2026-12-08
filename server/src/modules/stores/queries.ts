@@ -150,7 +150,10 @@ export interface MapPoint {
   name: string | null;
 }
 
-/** Stores inside a viewport. Below the cluster zoom the server returns grid clusters. */
+/**
+ * Stores inside a viewport, grid-clustered at every zoom (~64px cells), so dense areas never draw
+ * thousands of overlapping pins; a cell holding one store comes back as that store.
+ */
 export async function mapPoints(
   db: Database,
   f: StoreFilters,
@@ -161,13 +164,6 @@ export async function mapPoints(
   const [w, s, e, n] = bbox;
   const inBox = sql`s.location && ST_MakeEnvelope(${w}, ${s}, ${e}, ${n}, 4326)::geography`;
   const where = sql`${storeWhere(f, visible)} and ${inBox}`;
-  if (zoom >= 14) {
-    const res = await sql<MapPoint>`
-      select 'store' as kind, s.id, ST_Y(s.location::geometry) as lat, ST_X(s.location::geometry) as lng, 1 as count,
-        s.size_code, s.is_benchmark, s.status, s.name
-      from stores s where ${where} order by s.id limit 3000`.execute(db);
-    return res.rows;
-  }
   const cell = 360 / 2 ** zoom / 4; // ~64px cells at 256px tiles
   const res = await sql<MapPoint>`
     select case when count(*) = 1 then 'store' else 'cluster' end as kind,

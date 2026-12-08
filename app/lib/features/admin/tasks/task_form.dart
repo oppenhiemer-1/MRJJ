@@ -122,7 +122,7 @@ class _NewTaskModalState extends ConsumerState<NewTaskModal> {
           LabeledField(
             label: l.fieldAssignees,
             child: fieldBox(
-              repNames.isEmpty ? l.pickReps : (repNames.length <= 2 ? repNames.join('، ') : l.assigneesCount(repNames.length)),
+              repNames.isEmpty ? l.pickReps : (repNames.length <= 2 ? repNames.join('، ') : l.assigneesCount(context.n(repNames.length))),
               color: repNames.isEmpty ? BrandTokens.mute : BrandTokens.white,
               onTap: () => _pickReps(reps),
             ),
@@ -236,7 +236,7 @@ class _RepPickerState extends State<_RepPicker> {
       ]),
       actions: [
         BrandButton.secondary(label: l.cancel, onPressed: () => Navigator.pop(context)),
-        BrandButton(label: l.assigneesCount(_sel.length), onPressed: () => Navigator.pop(context, _sel)),
+        BrandButton(label: l.assigneesCount(context.n(_sel.length)), onPressed: () => Navigator.pop(context, _sel)),
       ],
     );
   }

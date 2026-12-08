@@ -169,7 +169,7 @@ class _UserFormModalState extends ConsumerState<UserFormModal> {
               validator: (v) {
                 final s = v ?? '';
                 if (u == null && s.isEmpty) return l.required;
-                if (s.isNotEmpty && s.length < _minPassword) return l.minChars(_minPassword);
+                if (s.isNotEmpty && s.length < _minPassword) return l.minChars(context.n(_minPassword));
                 return null;
               },
             ),
