@@ -43,3 +43,4 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Figma reference exports live in `design/figma/assets/` and are not bundled in the app.
 - Login rate limit is configurable (`LOGIN_RATE_LIMIT`, default 10/min per IP; refresh 3x), so tests can raise it.
 - The demo seed runs in one transaction, so a failed run leaves no partial data.
+- Release signing is done by `app/tool/build_msix.ps1` with a cert-store thumbprint or a .pfx (password prompted, never stored); the manifest Publisher is set from the certificate subject at pack time.

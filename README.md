@@ -82,15 +82,21 @@ The component gallery is in Settings → Component gallery.
 powershell -ExecutionPolicy Bypass -File app\tool\build_msix.ps1 -ApiBase https://api.example.com
 ```
 
-The package is written to `dist/MRJ-Admin.msix` (publisher `CN=MRJ`, unsigned). Sign it with a code-signing
-certificate whose subject is `CN=MRJ` (or change `publisher` in `app/pubspec.yaml` to match yours):
+The package is written to `dist/MRJ-Admin.msix`. Without a certificate it is unsigned (publisher `CN=MRJ`) and
+installs only with Developer Mode on: `Add-AppxPackage -AllowUnsigned dist\MRJ-Admin.msix`.
+
+To sign, pass a code-signing certificate from a trusted CA (Smart App Control ignores self-signed ones):
 
 ```powershell
-& "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe" sign /fd SHA256 /f cert.pfx /p <password> dist\MRJ-Admin.msix
+# certificate installed in your Windows certificate store (Certificates - Current User > Personal)
+powershell -ExecutionPolicy Bypass -File app\tool\build_msix.ps1 -ApiBase https://api.example.com -Thumbprint <SHA1 thumbprint>
+# or a .pfx file (prompts for its password)
+powershell -ExecutionPolicy Bypass -File app\tool\build_msix.ps1 -ApiBase https://api.example.com -PfxPath C:\certs\mrj.pfx
 ```
 
-Unsigned packages install only with Developer Mode on: `Add-AppxPackage -AllowUnsigned dist\MRJ-Admin.msix`.
-Machines with Smart App Control on block unsigned builds entirely, so production installs need a signed package.
+This signs every unsigned `.exe`/`.dll` in the release folder, sets the package Publisher to the certificate subject,
+packs the MSIX and signs it (timestamped via DigiCert; change with `-TimestampUrl`). `-SkipBuild` reuses the last build.
+The signed `app\build\windows\x64\runner\Release\mrj.exe` also runs directly, which `design\capture.ps1` needs.
 
 ### Publishing an update
 
