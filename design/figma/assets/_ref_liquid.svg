@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="330" height="10" viewBox="0 0 330 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Liquid progress" clip-path="url(#clip0_0_127)">
+<path id="Vector" d="M325 0H5C2.23858 0 0 2.23858 0 5C0 7.76142 2.23858 10 5 10H325C327.761 10 330 7.76142 330 5C330 2.23858 327.761 0 325 0Z" fill="#FFF100"/>
+<path id="Vector_2" d="M0 0H257.4C252.067 1.33333 252.067 3 257.4 5C262.733 7 262.733 8.66667 257.4 10H0V0Z" fill="#F6921E"/>
+</g>
+<defs>
+<clipPath id="clip0_0_127">
+<rect width="330" height="10" fill="white"/>
+</clipPath>
+</defs>
+</svg>

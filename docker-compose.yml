@@ -1,0 +1,122 @@
+# MRJ production stack (plan 2 / 14): api, postgres+postgis, object storage, caddy (HTTPS), nightly backups.
+# Copy .env.example to .env and fill it in, then: docker compose up -d --build
+services:
+  postgres:
+    image: postgis/postgis:16-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mrj
+      POSTGRES_USER: mrj
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mrj -d mrj"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # S3-compatible object storage (plan 2 names MinIO; MinIO no longer publishes public images,
+  # so this runs RustFS, a MinIO-compatible server — see DECISIONS.md). Service name kept.
+  minio:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+    volumes:
+      - miniodata:/data
+
+  # One-shot: waits for the object store and creates the bucket.
+  minio-init:
+    image: amazon/aws-cli:2.43.4
+    depends_on:
+      - minio
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-mrj}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        for i in $$(seq 1 60); do aws --endpoint-url http://minio:9000 s3api list-buckets >/dev/null 2>&1 && break; sleep 2; done;
+        aws --endpoint-url http://minio:9000 s3api head-bucket --bucket $$S3_BUCKET 2>/dev/null ||
+        aws --endpoint-url http://minio:9000 s3api create-bucket --bucket $$S3_BUCKET
+    restart: "no"
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://mrj:${POSTGRES_PASSWORD}@postgres:5432/mrj
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-System Admin}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-mrj}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    # Reachable on the host for local use of the Windows app (http://localhost:8080).
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+
+  # Nightly pg_dump to the bucket; dumps older than 14 days are deleted after each run.
+  backup:
+    build: ./ops/backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: postgres
+      PGUSER: mrj
+      PGDATABASE: mrj
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: ${S3_BUCKET:-mrj}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      TZ: Asia/Baghdad
+
+volumes:
+  pgdata:
+  miniodata:
+  caddydata:
+  caddyconfig:

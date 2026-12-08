@@ -1,0 +1,45 @@
+# Decisions
+
+Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
+
+## Data and server
+- Field-level LWW uses a `field_ts jsonb` column per syncable row (field → server timestamp) rather than a side table.
+- Tunable thresholds (stale days, duplicate radius, similarity, shift limits, etc.) live in a `settings` key/value table, edited from Settings → Thresholds.
+- `app_versions` stores platform, latest, minimum and download URL per platform; the client compares latest/minimum to show an update banner or block.
+- The demo seed inserts directly (bulk speed for 50k stores) instead of going through applyOp; every runtime write still goes through applyOp.
+- Auth bookkeeping (refresh tokens, device binding, last login) writes directly, not through applyOp/audit; user CRUD is audited.
+- Map clustering is done server-side (grid clusters per zoom/bbox) so 50k stores never ship to the client.
+- Added `GET /reports/dashboard` and `GET /reps/:id/summary` endpoints for the dashboard and rep profile, which the plan's endpoint list doesn't name.
+- Supervisors are scoped to the territories of the reps they supervise (plus their own territory).
+- Time zone is Asia/Baghdad and weeks start on Saturday for all period and report maths.
+- Kysely database types are hand-written (no codegen step against a live DB).
+- Lookup `kind` and `code` are immutable after creation; only labels, order and active flag change.
+- Duplicate pairs return both store names so the review list needs no extra fetches.
+- Store category labels in the seed are placeholders (Arabic/English generic names) until the client supplies the real list.
+- `DEMO_PASSWORD` env var sets the password for all demo-seed users; empty in production.
+- Admin username is `admin`; its password comes from `ADMIN_PASSWORD` in .env.
+- Local development uses a `local` storage driver (files under server/storage); production uses S3.
+- Reports export xlsx only; no PDF export.
+- Offline sync, photo upload from the field and location ingest are deferred to milestones 5/6 (iOS); server endpoints for them are not exercised by the Windows app.
+
+## Infrastructure
+- Object storage runs RustFS (S3-compatible) instead of MinIO, because MinIO no longer publishes public images; the compose service keeps the name `minio`.
+- The bucket is created by a one-shot `amazon/aws-cli` container; backups use aws-cli + pg_dump 16 (no `mc`, whose downloads are gone).
+- Docker is not installed on the dev machine, so local development runs against a native PostgreSQL 16 + PostGIS 3.7 install; compose is provided for deployment.
+
+## Windows app
+- Material is imported through the `material_ui` package (Flutter 3.50 split), Cupertino localizations/transitions are dropped (iOS is out of scope).
+- No `window_manager` package: the native runner sets a 1440x900 client area and a 1280x720 minimum directly.
+- Cairo ships as the variable font file rather than per-weight files.
+- Dashboard header shows "review requests" plus period chips instead of Figma's "add store" button (stores are created by reps in the field).
+- Rep avatars are initials, since the schema has no rep photos.
+- The stores list adds category, last-visit, rep, benchmark and stale filters beyond the Figma filter bar.
+- Stores list uses infinite scroll (keyset paging, 200 per page) instead of numbered pages, so 50k rows stay smooth.
+- Gallery controls show a toast when pressed, so nothing in it is a dead button.
+- Map uses real OpenStreetMap tiles with a dark tile filter instead of the Figma schematic.
+- `--route=/path` launch argument opens a screen after sign-in (deep link); the visual capture script uses it.
+- The window opens maximized when 1440x900 doesn't fit the work area (e.g. 1080p at 125%) instead of overflowing the screen.
+- MSIX is packed with the Windows SDK makeappx (`app/tool/build_msix.ps1`) because the msix package's bundled makeappx fails to start; publisher is `CN=MRJ` and the package is unsigned until a real certificate is supplied.
+- Figma reference exports live in `design/figma/assets/` and are not bundled in the app.
+- Login rate limit is configurable (`LOGIN_RATE_LIMIT`, default 10/min per IP; refresh 3x), so tests can raise it.
+- The demo seed runs in one transaction, so a failed run leaves no partial data.

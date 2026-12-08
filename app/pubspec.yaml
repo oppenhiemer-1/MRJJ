@@ -1,0 +1,57 @@
+name: mrj
+description: "MRJ field data collection — admin (Windows) and field (iPhone) client."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  dio: ^5.11.1
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_map: ^8.4.0
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.5.1
+  go_router: ^18.2.0
+  intl: ^0.20.3
+  latlong2: ^0.10.1
+  material_ui: ^1.1.0
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  msix: ^3.18.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/brand/
+    - assets/icons/
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Variable.ttf
+
+msix_config:
+  display_name: MRJ
+  publisher_display_name: MRJ
+  identity_name: iq.mrj.admin
+  msix_version: 1.0.0.0
+  logo_path: assets/brand/app_icon.png
+  capabilities: internetClient
+  output_path: ../dist
+  output_name: MRJ-Admin
+  languages: ar-iq, en-us
+  install_certificate: false
+  # Must match the subject of the code-signing certificate used to sign the package.
+  publisher: CN=MRJ
+  sign_msix: false

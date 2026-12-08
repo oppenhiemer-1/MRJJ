@@ -1,0 +1,26 @@
+# Secrets
+.env
+**/.env
+
+# Server
+server/node_modules/
+server/dist/
+server/storage/
+server/storage-test/
+
+# Flutter
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/lib/core/l10n/app_localizations*.dart
+app/windows/flutter/ephemeral/
+app/.idea/
+*.iml
+
+# Release output
+dist/
+
+# OS
+Thumbs.db
+.DS_Store

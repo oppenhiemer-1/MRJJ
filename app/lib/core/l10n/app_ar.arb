@@ -1,0 +1,1068 @@
+{
+  "@@locale": "ar",
+  "appName": "MRJ",
+  "tagline": "إدارة المبيعات الميدانية",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "close": "إغلاق",
+  "delete": "حذف",
+  "edit": "تعديل",
+  "confirm": "تأكيد",
+  "create": "إنشاء",
+  "add": "إضافة",
+  "apply": "تطبيق",
+  "reset": "إعادة تعيين",
+  "export": "↓ تصدير",
+  "exportExcel": "↓ تصدير Excel",
+  "yes": "نعم",
+  "no": "لا",
+  "all": "الكل",
+  "none": "—",
+  "saved": "تم الحفظ",
+  "exported": "تم حفظ الملف: {path}",
+  "@exported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "English",
+  "logout": "تسجيل الخروج",
+  "loadMore": "تحميل المزيد",
+  "noResults": "لا توجد نتائج",
+  "required": "حقل مطلوب",
+  "invalidPhone": "رقم الهاتف يجب أن يكون 07XXXXXXXXX أو ‎+9647XXXXXXXXX",
+  "minChars": "{n} أحرف على الأقل",
+  "@minChars": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidNumber": "أدخل رقماً صحيحاً",
+  "errNetwork": "تعذر الاتصال بالخادم. تحقق من الشبكة.",
+  "errUnauthorized": "انتهت الجلسة. سجّل الدخول مجدداً.",
+  "errForbidden": "ليست لديك صلاحية لهذا الإجراء.",
+  "errWrongCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+  "errRepNotAllowed": "تطبيق الإدارة مخصص للمشرفين والمدراء فقط.",
+  "errDeviceBound": "هذا الحساب مرتبط بجهاز آخر.",
+  "errNotFound": "العنصر غير موجود.",
+  "errGeneric": "حدث خطأ: {message}",
+  "@errGeneric": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "navDashboard": "لوحة التحكم",
+  "navStores": "المتاجر",
+  "navMap": "الخريطة المباشرة",
+  "navReps": "المندوبون",
+  "navTasks": "المهام",
+  "navTargets": "الأهداف",
+  "navReports": "التقارير",
+  "navSettings": "الإعدادات",
+  "systemsOk": "جميع الأنظمة تعمل",
+  "systemsDown": "الخادم غير متاح",
+  "versionLine": "MRJ SALES OS   /   V {version}",
+  "@versionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "roleAdmin": "مدير النظام",
+  "roleSupervisor": "مشرف",
+  "roleRep": "مندوب",
+  "topSearchHint": "ابحث عن متجر أو مندوب",
+  "pendingApprovalsTip": "{n} متجر بانتظار الموافقة",
+  "@pendingApprovalsTip": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "loginTitle": "تسجيل الدخول",
+  "loginSubtitle": "لوحة إدارة المبيعات الميدانية",
+  "username": "اسم المستخدم",
+  "password": "كلمة المرور",
+  "signIn": "دخول",
+  "updateRequiredTitle": "يلزم تحديث التطبيق",
+  "updateRequiredBody": "هذا الإصدار ({current}) لم يعد مدعوماً. الحد الأدنى المطلوب {min}.",
+  "@updateRequiredBody": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "يتوفر إصدار جديد ({latest}).",
+  "@updateAvailable": {
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "download": "تنزيل",
+  "dismiss": "تجاهل",
+  "dashSubtitle": "نظرة مباشرة على فريقك وأداء المبيعات الميدانية",
+  "reviewPending": "مراجعة الطلبات",
+  "periodToday": "اليوم",
+  "periodWeek": "هذا الأسبوع",
+  "periodMonth": "هذا الشهر",
+  "kpiPending": "بانتظار الموافقة",
+  "kpiActiveReps": "المندوبون النشطون",
+  "kpiVisits": "الزيارات المكتملة",
+  "kpiNewStores": "المتاجر الجديدة",
+  "kpiNewPending": "{n} متاجر جديدة في الفترة",
+  "@kpiNewPending": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiActiveShare": "● {pct}٪ من الفريق في الميدان",
+  "@kpiActiveShare": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiUp": "↑ {pct}٪ مقارنة بالفترة السابقة",
+  "@kpiUp": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiDown": "↓ {pct}٪ مقارنة بالفترة السابقة",
+  "@kpiDown": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiFlat": "بدون تغيير عن الفترة السابقة",
+  "storesByCategory": "المتاجر حسب الفئة",
+  "storesBySize": "المتاجر حسب الحجم",
+  "nStores": "{n} متجر",
+  "@nStores": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "nVisits": "{n} زيارة",
+  "@nVisits": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "totalStores": "إجمالي المتاجر",
+  "topReps": "أفضل المندوبين",
+  "viewAll": "عرض الكل ←",
+  "visitsPerDay": "الزيارات اليومية",
+  "completedVisitsLegend": "الزيارات المكتملة",
+  "storesSubtitle": "{total} متجر مسجل · {pending} بانتظار موافقتك",
+  "@storesSubtitle": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "duplicates": "المكررات",
+  "storeSearchHint": "ابحث باسم المتجر أو رقمه",
+  "allSizes": "كل الأحجام",
+  "allCategories": "كل الفئات",
+  "allStatuses": "كل الحالات",
+  "allTerritories": "جميع المناطق",
+  "allReps": "كل المندوبين",
+  "anyStore": "كل المتاجر",
+  "benchmarkOnly": "المتاجر المرجعية",
+  "nonBenchmark": "غير مرجعية",
+  "staleFilter": "لم تُزر منذ {n} يوم",
+  "@staleFilter": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "anyVisit": "أي زيارة",
+  "selectedCount": "تم تحديد {n} متاجر",
+  "@selectedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "approveSelected": "اعتماد المحدد ({n})",
+  "@approveSelected": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "إلغاء التحديد",
+  "colStoreName": "اسم المتجر",
+  "colSize": "الحجم",
+  "colCategory": "الفئة",
+  "colTerritory": "المنطقة",
+  "colRep": "المندوب",
+  "colStatus": "الحالة",
+  "colLastVisit": "آخر زيارة",
+  "colCreated": "تاريخ الإضافة",
+  "showingOf": "عرض {shown} من {total} متجر",
+  "@showingOf": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPending": "قيد المراجعة",
+  "statusApproved": "معتمد",
+  "statusRejected": "مرفوض",
+  "benchmark": "مرجعي",
+  "storeInfo": "معلومات المتجر",
+  "contactLine": "{role}: {name}",
+  "@contactLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneLine": "الهاتف: {phone}",
+  "@phoneLine": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "addressLine": "العنوان: {address}",
+  "@addressLine": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "repLine": "المندوب: {name}  ·  {last}",
+  "@repLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "neverVisited": "لم تتم زيارته",
+  "lastVisitAgo": "آخر زيارة {ago}",
+  "@lastVisitAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "visitHistory": "سجل الزيارات",
+  "noVisits": "لا توجد زيارات بعد",
+  "visitLine": "{rep} · {duration} · تعاون {coop}/5",
+  "@visitLine": {
+    "placeholders": {
+      "rep": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "coop": {
+        "type": "String"
+      }
+    }
+  },
+  "autoClosed": "أغلقت تلقائياً",
+  "approveStore": "✓ اعتماد المتجر",
+  "rejectStore": "رفض الطلب",
+  "rejectTitle": "رفض المتجر",
+  "rejectSubtitle": "اكتب سبب الرفض ليظهر للمندوب",
+  "rejectNote": "سبب الرفض",
+  "reviewedBy": "راجعه {name} · {when}",
+  "@reviewedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "photos": "الصور",
+  "photoNotUploaded": "لم تُرفع الصورة بعد",
+  "photoStorefront": "الواجهة",
+  "photoInterior": "الداخل",
+  "photoOther": "أخرى",
+  "auditTrail": "سجل التغييرات",
+  "noAudit": "لا توجد تغييرات مسجلة",
+  "auditInsert": "إنشاء",
+  "auditUpdate": "تعديل",
+  "auditDelete": "حذف",
+  "auditApprove": "اعتماد",
+  "auditReject": "رفض",
+  "auditMerge": "دمج",
+  "contacts": "جهات الاتصال",
+  "primaryContact": "رئيسي",
+  "editStore": "تعديل المتجر",
+  "editStoreSubtitle": "تُحفظ التغييرات مباشرة وتصل إلى أجهزة المندوبين",
+  "fieldName": "الاسم",
+  "fieldAddress": "العنوان",
+  "fieldSize": "الحجم",
+  "fieldCategory": "الفئة",
+  "fieldTerritory": "المنطقة",
+  "fieldRep": "المندوب المسؤول",
+  "fieldRating": "تقييم النشاط (1–5)",
+  "fieldNotes": "ملاحظات",
+  "fieldBenchmark": "متجر مرجعي",
+  "fieldWarehouse": "لديه مستودع",
+  "fieldLat": "خط العرض",
+  "fieldLng": "خط الطول",
+  "gpsAccuracy": "دقة الموقع {m} م",
+  "@gpsAccuracy": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "locationAdjusted": "تم تعديل الموقع يدوياً",
+  "storeDetailTitle": "تفاصيل المتجر",
+  "storeNotSelected": "اختر متجراً من الجدول لعرض التفاصيل",
+  "dupTitle": "المتاجر المكررة المحتملة",
+  "dupSubtitle": "نفس رقم الهاتف، أو ضمن {m} م مع تشابه في الاسم",
+  "@dupSubtitle": {
+    "placeholders": {
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "dupReasonPhone": "نفس رقم الهاتف",
+  "dupReasonProximity": "موقع متقارب",
+  "dupMeta": "{distance} م · تشابه {sim}٪",
+  "@dupMeta": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "sim": {
+        "type": "String"
+      }
+    }
+  },
+  "noDuplicates": "لا توجد مكررات مشتبه بها",
+  "compare": "مقارنة",
+  "storeA": "المتجر (أ)",
+  "storeB": "المتجر (ب)",
+  "keepStore": "المتجر الباقي",
+  "mergeHint": "اختر القيمة الباقية لكل حقل. تنقل جهات الاتصال والزيارات والصور إلى المتجر الباقي.",
+  "mergeStores": "دمج المتجرين",
+  "merged": "تم الدمج",
+  "field": "الحقل",
+  "backToStores": "→ العودة إلى المتاجر",
+  "mapSubtitle": "مواقع المندوبين المباشرة والمتاجر ومسارات اليوم",
+  "layerStores": "المتاجر",
+  "layerReps": "المندوبون",
+  "repSearchHint": "ابحث عن مندوب",
+  "viewProfile": "عرض الملف ←",
+  "onShift": "في المناوبة",
+  "offShift": "خارج المناوبة",
+  "signalLost": "انقطاع الإشارة",
+  "lastSeenAgo": "آخر ظهور {ago}",
+  "@lastSeenAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "neverSeen": "لا يوجد موقع",
+  "repVisitsToday": "{n} زيارة اليوم",
+  "@repVisitsToday": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trackDate": "تاريخ المسار",
+  "routeSummary": "ملخص المسار",
+  "distanceKm": "{km} كم",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsN": "{n} زيارات",
+  "@visitsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftSpan": "{from} – {to}",
+  "@shiftSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noTrack": "لا توجد نقاط تتبع لهذا اليوم",
+  "clearTrack": "إخفاء المسار",
+  "legendLarge": "كبير",
+  "legendMedium": "متوسط",
+  "legendSmall": "صغير",
+  "legendRep": "مندوب",
+  "zoomIn": "تكبير",
+  "zoomOut": "تصغير",
+  "recenter": "إعادة التمركز",
+  "mapAttribution": "© مساهمو OpenStreetMap",
+  "clusterCount": "{n}",
+  "@clusterCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "repsSubtitle": "{n} مندوب",
+  "@repsSubtitle": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "addUser": "＋ إضافة مستخدم",
+  "colName": "الاسم",
+  "colUsername": "اسم المستخدم",
+  "colTerritories": "المناطق",
+  "colSupervisor": "المشرف",
+  "colToday": "اليوم",
+  "colLastSeen": "آخر ظهور",
+  "colDevice": "الجهاز",
+  "colRole": "الدور",
+  "active": "نشط",
+  "inactive": "معطل",
+  "deviceBound": "مرتبط",
+  "deviceFree": "غير مرتبط",
+  "todayCounts": "{v} زيارة · {s} متجر",
+  "@todayCounts": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "userFormNew": "مستخدم جديد",
+  "userFormEdit": "تعديل المستخدم",
+  "userFormSubtitle": "حدد الدور والمناطق والمشرف",
+  "fieldFullName": "الاسم الكامل",
+  "fieldPhone": "الهاتف",
+  "fieldRole": "الدور",
+  "fieldSupervisor": "المشرف",
+  "fieldTerritories": "المناطق",
+  "fieldPassword": "كلمة المرور",
+  "fieldNewPassword": "كلمة مرور جديدة (اتركها فارغة للإبقاء)",
+  "noSupervisor": "بدون مشرف",
+  "resetPassword": "إعادة تعيين كلمة المرور",
+  "unbindDevice": "فك ارتباط الجهاز",
+  "unbindConfirm": "سيتمكن المندوب من تسجيل الدخول من جهاز جديد. متابعة؟",
+  "deactivate": "تعطيل الحساب",
+  "deactivateConfirm": "سيتم إيقاف الحساب وإنهاء جلساته. متابعة؟",
+  "activate": "تفعيل الحساب",
+  "allRoles": "كل الأدوار",
+  "repProfileSubtitle": "{username} · {territories}",
+  "@repProfileSubtitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "territories": {
+        "type": "String"
+      }
+    }
+  },
+  "viewOnMap": "عرض على الخريطة",
+  "assignTask": "＋ إسناد مهمة",
+  "todayShift": "مناوبة اليوم",
+  "shiftOpenSince": "بدأت {time}",
+  "@shiftOpenSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftClosed": "{from} – {to}",
+  "@shiftClosed": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noShift": "لا توجد مناوبة",
+  "statVisitsToday": "زيارات اليوم",
+  "statStoresToday": "متاجر اليوم",
+  "statOpenTasks": "مهام مفتوحة",
+  "statAvgVisit": "متوسط الزيارة",
+  "minutesShort": "{n} د",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyTargets": "أهداف الفترة الحالية",
+  "noTargets": "لا توجد أهداف نشطة",
+  "todayTasks": "مهام مفتوحة",
+  "noOpenTasks": "لا توجد مهام مفتوحة",
+  "todayVisits": "زيارات اليوم",
+  "colStore": "المتجر",
+  "colArrival": "وقت الوصول",
+  "colDuration": "المدة",
+  "visitOpen": "جارية",
+  "visitDone": "مكتملة",
+  "targetLine": "{achieved} / {target}",
+  "@targetLine": {
+    "placeholders": {
+      "achieved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksSubtitle": "{open} مهمة مفتوحة · {overdue} متأخرة",
+  "@tasksSubtitle": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      },
+      "overdue": {
+        "type": "int"
+      }
+    }
+  },
+  "newTask": "＋ مهمة جديدة",
+  "boardView": "▦ عرض اللوحة",
+  "tableView": "☰ عرض الجدول",
+  "allPriorities": "كل الأولويات",
+  "overdueOnly": "المتأخرة فقط",
+  "priorityLow": "منخفضة",
+  "priorityNormal": "عادية",
+  "priorityHigh": "عالية",
+  "priorityBadge": "● أولوية {p}",
+  "@priorityBadge": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOpen": "مفتوحة",
+  "statusDone": "منجزة",
+  "statusCancelled": "ملغاة",
+  "typeVisitStore": "زيارة متجر",
+  "typeCoverTerritory": "تغطية منطقة",
+  "typeUpdateStore": "تحديث متجر",
+  "colTitle": "المهمة",
+  "colDue": "الاستحقاق",
+  "colPriority": "الأولوية",
+  "colType": "النوع",
+  "overdue": "متأخرة",
+  "dueOn": "{date}  ◷",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noDue": "بدون موعد",
+  "markDone": "تمت",
+  "cancelTask": "إلغاء المهمة",
+  "reopen": "إعادة فتح",
+  "deleteTaskConfirm": "حذف هذه المهمة؟",
+  "addTaskForRep": "＋ إضافة مهمة",
+  "newTaskTitle": "مهمة جديدة",
+  "newTaskSubtitle": "حدد التفاصيل وأسند المهمة إلى أحد المندوبين",
+  "fieldTaskTitle": "عنوان المهمة",
+  "fieldAssignees": "المندوب المسؤول",
+  "assigneesCount": "{n} مندوبين",
+  "@assigneesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldPriority": "الأولوية",
+  "fieldDueDate": "تاريخ الاستحقاق",
+  "fieldLinkedStore": "المتجر المرتبط",
+  "fieldLinkedTerritory": "المنطقة المرتبطة",
+  "fieldDescription": "وصف المهمة",
+  "fieldType": "نوع المهمة",
+  "createTask": "إنشاء المهمة",
+  "pickStore": "اختر متجراً",
+  "pickReps": "اختر المندوبين",
+  "taskCount": "{n} مهمة",
+  "@taskCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "targetsSubtitle": "الإنجاز مقابل الهدف للفترة الحالية",
+  "setTarget": "＋ تحديد هدف",
+  "metricNewStores": "متاجر جديدة",
+  "metricVisits": "زيارات",
+  "periodDaily": "يومي",
+  "periodWeekly": "أسبوعي",
+  "periodMonthly": "شهري",
+  "colMetric": "المقياس",
+  "colPeriod": "الفترة",
+  "colTarget": "الهدف",
+  "colAchieved": "المحقق",
+  "colProgress": "نسبة الإنجاز",
+  "targetFormTitle": "هدف جديد",
+  "targetFormEdit": "تعديل الهدف",
+  "targetFormSubtitle": "يطبق الهدف على كل مندوب محدد",
+  "fieldMetric": "المقياس",
+  "fieldPeriod": "الفترة",
+  "fieldTargetValue": "القيمة المستهدفة",
+  "fieldStartsOn": "يبدأ في",
+  "fieldEndsOn": "ينتهي في (اختياري)",
+  "deleteTargetConfirm": "حذف هذا الهدف؟",
+  "allMetrics": "كل المقاييس",
+  "reportsSubtitle": "أداء الفريق والتغطية والتصنيف",
+  "reportRepPerformance": "أداء المندوبين",
+  "reportCoverage": "تغطية المناطق",
+  "reportClassification": "توزيع التصنيف",
+  "reportDurations": "مدة الزيارات",
+  "reportStale": "المتاجر غير المزارة",
+  "reportTargets": "تقدم الأهداف",
+  "applyFilters": "تطبيق الفلاتر",
+  "dateRange": "{from} – {to}",
+  "@dateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "last7": "آخر ٧ أيام",
+  "last30": "آخر ٣٠ يوماً",
+  "last90": "آخر ٩٠ يوماً",
+  "thisMonth": "هذا الشهر",
+  "legendTarget": "المستهدف",
+  "legendActual": "الزيارات الفعلية",
+  "chartVisitsVsTarget": "الزيارات مقابل المستهدف",
+  "achievedPct": "{pct}٪ من المستهدف",
+  "@achievedPct": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "totalsRow": "الإجمالي",
+  "colStoresAdded": "متاجر جديدة",
+  "colVisits": "الزيارات",
+  "colAvgVisit": "متوسط الزيارة (د)",
+  "colAvgCoop": "متوسط التعاون",
+  "colShiftHours": "ساعات المناوبة",
+  "colDistance": "المسافة (كم)",
+  "colTasksDone": "المهام المكتملة",
+  "colTargetPct": "تحقيق الهدف",
+  "colGovernorate": "المحافظة",
+  "colStores": "المتاجر",
+  "colVisited": "تمت زيارتها",
+  "colCoverage": "التغطية",
+  "colBenchmark": "مرجعي",
+  "colWarehouse": "لديه مستودع",
+  "colMedian": "الوسيط (د)",
+  "colAverage": "المتوسط (د)",
+  "colUnder5": "< 5 د",
+  "col5to15": "5–15",
+  "col15to30": "15–30",
+  "col30to60": "30–60",
+  "colOver60": "> 60 د",
+  "colAutoClosed": "إغلاق تلقائي",
+  "colDaysSince": "أيام منذ الزيارة",
+  "coverageDays": "الزيارات خلال {n} يوم",
+  "@coverageDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "staleDays": "غير مزارة منذ {n} يوم",
+  "@staleDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chartCoverage": "نسبة التغطية حسب المنطقة",
+  "chartClassification": "المتاجر حسب الحجم والفئة",
+  "chartDurations": "توزيع مدة الزيارات",
+  "chartTargets": "نسبة الإنجاز",
+  "chartStale": "أقدم المتاجر دون زيارة",
+  "settingsSubtitle": "المناطق والقوائم والإصدارات وحدود التحقق",
+  "tabTerritories": "المناطق",
+  "tabLookups": "القوائم",
+  "tabVersions": "إصدارات التطبيق",
+  "tabThresholds": "الحدود والإعدادات",
+  "componentGallery": "معرض المكونات",
+  "addTerritory": "＋ منطقة جديدة",
+  "territoryForm": "منطقة",
+  "fieldNameAr": "الاسم بالعربية",
+  "fieldNameEn": "الاسم بالإنجليزية",
+  "fieldGovernorate": "المحافظة",
+  "deleteTerritoryConfirm": "حذف هذه المنطقة؟ لن تظهر للمندوبين.",
+  "colReps": "المندوبون",
+  "kindStoreSize": "أحجام المتاجر",
+  "kindStoreCategory": "فئات المتاجر",
+  "kindContactRole": "أدوار جهات الاتصال",
+  "addOption": "＋ خيار جديد",
+  "lookupForm": "خيار",
+  "fieldCode": "الرمز (ثابت)",
+  "fieldLabelAr": "التسمية بالعربية",
+  "fieldLabelEn": "التسمية بالإنجليزية",
+  "fieldHintAr": "تلميح بالعربية",
+  "fieldHintEn": "تلميح بالإنجليزية",
+  "fieldOrder": "الترتيب",
+  "fieldActive": "نشط",
+  "platformWindows": "Windows",
+  "platformIos": "iPhone",
+  "fieldLatest": "أحدث إصدار",
+  "fieldMinSupported": "أدنى إصدار مدعوم",
+  "fieldDownloadUrl": "رابط التنزيل",
+  "fieldVersionNotes": "ملاحظات",
+  "invalidVersion": "الصيغة 1.2.3",
+  "invalidUrl": "رابط غير صالح",
+  "thrStoreGps": "دقة GPS المطلوبة لحفظ متجر",
+  "thrDupRadius": "نطاق كشف المكررات",
+  "thrDupSimilarity": "حد تشابه الأسماء (0–1)",
+  "thrCheckin": "أقصى مسافة لتسجيل الوصول",
+  "thrPinMove": "أقصى تحريك يدوي للدبوس",
+  "thrAutoClose": "إغلاق الزيارة تلقائياً بعد",
+  "thrSignalLost": "اعتبار الإشارة منقطعة بعد",
+  "thrTrackingAccuracy": "إسقاط نقاط التتبع الأسوأ من",
+  "thrStaleDays": "اعتبار المتجر غير مزار بعد",
+  "unitMeters": "م",
+  "unitHours": "ساعة",
+  "unitMinutes": "دقيقة",
+  "unitDays": "يوم",
+  "unitRatio": "",
+  "galleryTitle": "نظام المكونات",
+  "gallerySubtitle": "MRJ / نظام المكونات",
+  "galleryButtons": "الأزرار والحقول",
+  "galleryStatuses": "الحالات",
+  "galleryData": "البيانات",
+  "galleryMap": "دبابيس الخريطة",
+  "gallerySample": "عينة",
+  "sampleStoreName": "أسواق النخيل",
+  "sampleRep": "أحمد علي",
+  "sampleTerritory": "الكرادة",
+  "sampleKpiLabel": "المتاجر الجديدة",
+  "syncPending": "بانتظار المزامنة",
+  "syncDone": "تمت المزامنة",
+  "syncError": "خطأ في المزامنة",
+  "agoNow": "الآن",
+  "agoMinutes": "منذ {n} د",
+  "@agoMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "منذ {n} س",
+  "@agoHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "منذ {n} يوم",
+  "@agoDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMin": "{n} د",
+  "@durationMin": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHM": "{h} س {m} د",
+  "@durationHM": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "mapLastUpdate": "آخر تحديث {ago}",
+  "@mapLastUpdate": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "repsActiveOffline": "{active} نشط  /  {lost} غير متصل",
+  "@repsActiveOffline": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "lost": {
+        "type": "String"
+      }
+    }
+  },
+  "repsInField": "المندوبون في الميدان",
+  "layerRoute": "مسار اليوم",
+  "legendRoute": "مسار المندوب",
+  "routeOf": "مسار {name}",
+  "@routeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftStartedAt": "بداية الدوام {time}",
+  "@shiftStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "completedVisitsKm": "{n} زيارات مكتملة  ·  {km} كم",
+  "@completedVisitsKm": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "repLineVisits": "{territory}  ·  {n} زيارات",
+  "@repLineVisits": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryPct": "البطارية {pct}٪",
+  "@batteryPct": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "repProfileTitle": "ملف المندوب",
+  "breadcrumb": "{parent}  /  {name}",
+  "@breadcrumb": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksOpenDone": "{open} مهام مفتوحة  ·  {done} مكتملة هذا الشهر",
+  "@tasksOpenDone": {
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAllTasks": "عرض جميع المهام",
+  "inFieldFor": "{d} في الميدان",
+  "@inFieldFor": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "completedVisitsN": "{n} زيارات مكتملة",
+  "@completedVisitsN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "connectedNow": "متصل الآن",
+  "shiftNow": "الآن",
+  "statVisitsMonth": "زيارات الشهر",
+  "editUser": "تعديل المستخدم",
+  "statusActive": "الحالة",
+  "allAccounts": "كل الحسابات",
+  "deviceUnbound": "تم فك ربط الجهاز",
+  "usernameRule": "٣ أحرف على الأقل، بدون مسافات",
+  "tasksTagline": "وزّع العمل، تابع التنفيذ، وحقق الأهداف",
+  "allDates": "كل التواريخ",
+  "dueToday": "اليوم",
+  "dueThisWeek": "هذا الأسبوع",
+  "allTaskStatuses": "كل الحالات",
+  "noTasks": "لا توجد مهام",
+  "noStoreLinked": "بدون متجر",
+  "noTerritoryLinked": "بدون منطقة",
+  "selectAll": "تحديد الكل",
+  "tasksCreated": "تم إنشاء {n} مهمة",
+  "@tasksCreated": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "pickRepsFirst": "اختر مندوباً واحداً على الأقل",
+  "targetsCreated": "تم حفظ الهدف",
+  "periodRange": "{from} – {to}",
+  "@periodRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "openEnded": "مفتوح",
+  "pctValue": "{pct}٪",
+  "@pctValue": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "targetTotal": "المستهدف: {n} زيارة",
+  "@targetTotal": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsInPeriod": "زيارة مكتملة في الفترة",
+  "storesInScope": "متجر ضمن النطاق",
+  "avgCoverage": "متوسط التغطية",
+  "avgAchievement": "متوسط تحقيق الأهداف",
+  "staleCount": "متجر بلا زيارة حديثة",
+  "totalsLine": "الإجمالي: {stores} متجر جديد  |  {visits} زيارة  |  {tasks} مهمة مكتملة",
+  "@totalsLine": {
+    "placeholders": {
+      "stores": {
+        "type": "String"
+      },
+      "visits": {
+        "type": "String"
+      },
+      "tasks": {
+        "type": "String"
+      }
+    }
+  },
+  "reportType": "نوع التقرير",
+  "teamSummary": "ملخص أداء الفريق",
+  "reportTable": "التفاصيل",
+  "medianVisit": "متوسط مدة الزيارة (دقيقة)"
+}
