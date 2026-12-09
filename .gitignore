@@ -21,6 +21,9 @@ app/.idea/
 # Release output
 dist/
 
+# Downloaded build tools (xtool AppImage, etc.)
+tools/
+
 # OS
 Thumbs.db
 .DS_Store

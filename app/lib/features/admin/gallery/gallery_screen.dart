@@ -14,6 +14,7 @@ import '../../../widgets/liquid_progress.dart';
 import '../../../widgets/map_pins.dart';
 import '../../../widgets/states.dart';
 import '../../../widgets/status_pill.dart';
+import '../../rep/widgets/rep_ui.dart';
 
 /// Component gallery (Figma frame 3:32 "Component system"): every shared widget in its states.
 /// Reached from Settings; values here are labelled samples, not data.
@@ -73,6 +74,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           BrandChip(label: l.benchmark, selected: _chip, onTap: () => setState(() => _chip = !_chip)),
           ChipToggle<int>(value: _toggle, options: [(0, l.boardView), (1, l.tableView)], onChanged: (v) => setState(() => _toggle = v)),
+        ]),
+        const SizedBox(height: BrandTokens.sectionGap),
+        // iPhone rep components (Stitch design system).
+        _section(l.galleryPhone, [
+          SizedBox(width: 240, child: RepButton(label: l.repCheckIn, icon: Icons.pin_drop, onPressed: _demo)),
+          RepButton(label: l.repCheckOut, icon: Icons.logout, kind: RepButtonKind.danger, expand: false, onPressed: _demo),
+          RepButton(label: l.retry, kind: RepButtonKind.dark, expand: false, onPressed: _demo),
+          RepIconButton(icon: Icons.add, primary: true, tooltip: l.repAddStore, onPressed: _demo),
+          RepChip(label: l.repBenchmark, selected: _chip, onTap: () => setState(() => _chip = !_chip)),
+          RepToggle(value: _chip, onChanged: (v) => setState(() => _chip = v)),
+          for (final s in const ['approved', 'pending', 'rejected']) RepPill(label: context.statusLabel(s), color: RepPill.forStatus(s)),
+          const SizedBox(width: 240, child: RepLiquidBar(value: 0.35)),
+          const SizedBox(width: 240, child: RepStepper(step: 1)),
+          SizedBox(width: 240, child: RepCard(child: Text(l.sampleStoreName, style: RepText.titleLg()))),
         ]),
         const SizedBox(height: BrandTokens.sectionGap),
         _section(l.galleryStatuses, [

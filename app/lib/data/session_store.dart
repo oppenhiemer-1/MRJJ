@@ -34,6 +34,11 @@ class SessionStore {
     return id;
   }
 
+  /// Last /auth/me payload, so the rep app can start offline with the cached session (plan 10.1).
+  static const _kUser = 'mrj.user';
+  Future<String?> get cachedUser => _s.read(key: _kUser);
+  Future<void> saveUser(String json) => _s.write(key: _kUser, value: json);
+
   Future<String?> get locale => _s.read(key: _kLocale);
   Future<void> saveLocale(String code) => _s.write(key: _kLocale, value: code);
 }

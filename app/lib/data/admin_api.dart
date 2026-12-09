@@ -87,7 +87,8 @@ class AdminApi {
   Future<Json> login(String username, String password, String deviceId) =>
       c.post('/auth/login', {'username': username, 'password': password, 'device_id': deviceId}, true);
   Future<void> logout(String refreshToken) => c.post('/auth/logout', {'refresh_token': refreshToken}, true);
-  Future<AppUser> me() async => AppUser.fromJson(await c.get('/auth/me'));
+  Future<AppUser> me() async => AppUser.fromJson(await meJson());
+  Future<Json> meJson() => c.get('/auth/me');
   Future<AppVersionInfo> appVersion(String platform) async =>
       AppVersionInfo.fromJson(await c.get('/app/version', query: {'platform': platform}, noAuth: true));
   Future<AppVersionInfo> setAppVersion(String platform, Json body) async =>

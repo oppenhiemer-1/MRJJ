@@ -1,21 +1,28 @@
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/app_mode.dart';
 import 'core/l10n/l10n_ext.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/providers.dart';
+import 'features/rep/widgets/phone_preview.dart';
 
-/// Accepts `--route=/stores` (or any app path) to open that screen after sign-in.
+/// Accepts `--route=/stores` (or any app path) to open that screen after sign-in, and `--rep` to run
+/// the rep app on Windows inside a 390x844 phone frame.
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   const flag = '--route=';
   final route = args.where((a) => a.startsWith(flag)).map((a) => a.substring(flag.length)).firstOrNull;
   runApp(ProviderScope(
-    overrides: [if (route != null && route.startsWith('/')) launchRouteProvider.overrideWithValue(route)],
+    overrides: [
+      if (route != null && route.startsWith('/')) launchRouteProvider.overrideWithValue(route),
+      if (args.contains('--rep')) appModeProvider.overrideWithValue(AppMode.rep),
+    ],
     child: const MrjApp(),
   ));
 }
@@ -34,10 +41,11 @@ class MrjApp extends ConsumerWidget {
       supportedLocales: L10n.supportedLocales,
       localizationsDelegates: const [
         L10n.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        // Material, Cupertino (iPhone text selection) and widgets localizations.
+        ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: ref.watch(appModeProvider) == AppMode.rep && !(Platform.isIOS || Platform.isAndroid) ? (_, child) => PhonePreview(child: child!) : null,
     );
   }
 }

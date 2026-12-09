@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_mode.dart';
 import '../core/errors.dart';
 import 'admin_api.dart';
 import 'api_client.dart';
@@ -24,27 +26,42 @@ class SessionController extends AsyncNotifier<AppUser?> {
   @override
   Future<AppUser?> build() async {
     final store = ref.read(sessionStoreProvider);
+    final rep = ref.read(appModeProvider) == AppMode.rep;
     if (await store.refreshToken == null) return null;
     try {
-      return await ref.read(adminApiProvider).me();
+      final json = await ref.read(adminApiProvider).meJson();
+      final user = AppUser.fromJson(json);
+      if (_wrongApp(user)) return null;
+      if (rep) await store.saveUser(jsonEncode(json));
+      return user;
     } on ApiException catch (e) {
+      if (e.isNetwork && rep) {
+        // The rep works offline after the first sign-in (plan 10.1).
+        final cached = await store.cachedUser;
+        if (cached != null) return AppUser.fromJson(Map<String, dynamic>.from(jsonDecode(cached) as Map));
+      }
       if (e.isNetwork) rethrow;
       await store.clearTokens();
       return null;
     }
   }
 
+  /// The Windows admin app is for supervisors and admins (plan 5); the phone app is for reps (plan 10).
+  bool _wrongApp(AppUser u) => (ref.read(appModeProvider) == AppMode.rep) != (u.role == Role.rep);
+
   Future<void> login(String username, String password) async {
     final store = ref.read(sessionStoreProvider);
     final api = ref.read(adminApiProvider);
     final res = await api.login(username, password, await store.deviceId());
-    final user = AppUser.fromJson(Map<String, dynamic>.from(res['user'] as Map));
-    if (user.role == Role.rep) {
-      // The Windows admin app is for supervisors and admins only (plan 5).
+    final json = Map<String, dynamic>.from(res['user'] as Map);
+    final user = AppUser.fromJson(json);
+    if (_wrongApp(user)) {
       await api.logout('${res['refresh_token']}');
-      throw ApiException('rep_not_allowed', 'rep_not_allowed', status: 403);
+      final code = user.role == Role.rep ? 'rep_not_allowed' : 'staff_not_allowed';
+      throw ApiException(code, code, status: 403);
     }
     await store.saveTokens('${res['access_token']}', '${res['refresh_token']}');
+    if (ref.read(appModeProvider) == AppMode.rep) await store.saveUser(jsonEncode(json));
     state = AsyncData(user);
   }
 

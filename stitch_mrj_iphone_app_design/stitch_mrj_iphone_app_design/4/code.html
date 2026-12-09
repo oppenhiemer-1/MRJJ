@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خريطة المتاجر — MRJ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F6921E',
+        'on-accent-orange': '#000000',
+        'success': '#2FBF71',
+        'on-success': '#000000',
+        'danger': '#E5484D',
+        'on-danger': '#181818',
+        'dark-ink': '#000000',
+        'dark-primary': '#FFF100',
+        'dark-on-primary': '#000000',
+        'dark-primary-container': '#F6921E',
+        'dark-on-primary-container': '#000000',
+        'dark-secondary': '#F6921E',
+        'dark-on-secondary': '#000000',
+        'dark-secondary-container': '#3D393A',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#FFFFFF',
+        'dark-on-tertiary': '#000000',
+        'dark-error': '#E5484D',
+        'dark-on-error': '#181818',
+        'dark-background': '#231F20',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#231F20',
+        'dark-surface-dim': '#1A1718',
+        'dark-surface-bright': '#3D393A',
+        'dark-surface-container-lowest': '#1A1718',
+        'dark-surface-container-low': '#282425',
+        'dark-surface-container': '#2E2A2B',
+        'dark-surface-container-high': '#3D393A',
+        'dark-surface-container-highest': '#4B4647',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-variant': '#3D393A',
+        'dark-on-surface-variant': '#C9C8C8',
+        'dark-outline': '#555051',
+        'dark-outline-variant': '#3D393A',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#231F20',
+        'dark-inverse-primary': '#231F20',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'control': '12px',
+        'card': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+        'section': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '800' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .btn-hard-shadow { box-shadow: 3px 3px 0 #000000; }
+    .map-grid {
+      background-color: #1A1718;
+      background-image: linear-gradient(to right, #2E2A2B 1px, transparent 1px), linear-gradient(to bottom, #2E2A2B 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col justify-between relative map-grid pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Floating Header -->
+    <header class="p-page-margin flex items-center justify-between gap-gutter-sm z-10">
+      <div class="px-gutter-lg py-gutter-sm rounded-control bg-dark-surface-container border-2 border-dark-ink">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">خريطة المتاجر</h1>
+      </div>
+      <a href="#list" class="inline-flex items-center gap-gutter-xs min-h-11 px-gutter-md rounded-control bg-dark-surface-container border-2 border-dark-ink text-dark-on-surface font-label text-label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">format_list_bulleted</span>
+        <span data-design-text-token="label-lg">القائمة</span>
+      </a>
+    </header>
+
+    <!-- Clustered Map Pins -->
+    <div class="relative flex-1 min-h-80 w-full">
+      <!-- Street lines -->
+      <div class="absolute top-16 inset-x-0 h-3 bg-dark-surface-container-high border-y border-dark-ink"></div>
+      <div class="absolute inset-y-0 right-24 w-3 bg-dark-surface-container-high border-x border-dark-ink"></div>
+
+      <!-- Cluster Pin 1 -->
+      <button type="button" class="absolute top-10 right-16 w-12 h-12 rounded-full bg-accent-orange text-on-accent-orange border-2 border-dark-ink font-headline text-headline-md flex items-center justify-center tabular-nums">8</button>
+
+      <!-- Cluster Pin 2 -->
+      <button type="button" class="absolute top-36 left-14 w-11 h-11 rounded-full bg-dark-surface-container text-dark-primary border-2 border-dark-ink font-headline text-title-md flex items-center justify-center tabular-nums">4</button>
+
+      <!-- Selected Store Pin -->
+      <button type="button" aria-label="أسواق الخليج المركزية" class="btn-hard-shadow absolute top-28 right-40 w-12 h-12 rounded-full bg-dark-primary text-dark-on-primary border-2 border-dark-ink flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+      </button>
+
+      <!-- Current Rep Location -->
+      <div class="absolute bottom-12 left-28 w-5 h-5 rounded-full bg-success border-2 border-dark-ink"></div>
+    </div>
+
+    <!-- Selected Store Bottom Sheet -->
+    <section class="mx-page-margin mb-gutter-md p-gutter-lg rounded-card bg-dark-surface-container border-2 border-dark-ink flex flex-col gap-gutter-md z-10">
+      <div class="w-12 h-1.5 rounded-full bg-dark-surface-container-highest mx-auto"></div>
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">أسواق الخليج المركزية</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">حي العليا • يبعد 320 م • كبير</p>
+        </div>
+        <span data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-success text-on-success border-2 border-dark-ink font-label text-label-sm">معتمد</span>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <a href="#detail" class="btn-hard-shadow min-h-12 px-gutter-md rounded-control bg-dark-primary text-dark-on-primary border-2 border-dark-ink font-label text-label-lg flex items-center justify-center">فتح المتجر</a>
+        <a href="#directions" class="min-h-12 px-gutter-md rounded-control bg-dark-surface-container-high border-2 border-dark-ink text-dark-on-surface font-label text-label-lg flex items-center justify-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions</span>
+          <span>توجيه</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="التنقل الرئيسي" class="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-dark-surface-container border-t-2 border-dark-ink px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="#home" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-control text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">الرئيسية</span>
+      </a>
+      <a href="#stores" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-control bg-dark-primary text-dark-on-primary border-2 border-dark-ink">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">المتاجر</span>
+      </a>
+      <a href="#tasks" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-control text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">task_alt</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">المهام</span>
+      </a>
+      <a href="#sync" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-control text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">water_drop</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">المزامنة</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

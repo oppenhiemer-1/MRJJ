@@ -23,6 +23,12 @@ class BrandTokens extends ThemeExtension<BrandTokens> {
   static const Color dim = Color(0xFF817B7D);
   static const Color scrim = Color(0xB8000000);
 
+  // Phone (Stitch design system): black outlines, a darker base and a lighter raised surface.
+  static const Color line = Color(0xFF000000);
+  static const Color inkDim = Color(0xFF1A1718);
+  static const Color ink4 = Color(0xFF4B4647);
+  static const Color outline = Color(0xFF555051);
+
   // Radii — Figma
   static const double radiusCard = 14;
   static const double radiusControl = 12;

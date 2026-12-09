@@ -17,6 +17,9 @@ import '../features/admin/targets/targets_screen.dart';
 import '../features/admin/tasks/tasks_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/splash_screen.dart';
+import '../features/rep/login_screen.dart';
+import '../features/rep/rep_routes.dart';
+import 'app_mode.dart';
 
 abstract final class Routes {
   static const splash = '/';
@@ -35,7 +38,7 @@ abstract final class Routes {
 }
 
 /// Where to land after sign-in; main() overrides it from a `--route=` launch argument.
-final launchRouteProvider = Provider<String>((_) => Routes.dashboard);
+final launchRouteProvider = Provider<String>((ref) => ref.watch(appModeProvider) == AppMode.rep ? RepRoutes.home : Routes.dashboard);
 
 /// Rebuilds the router's redirect whenever the session changes.
 class _SessionListenable extends ChangeNotifier {
@@ -49,7 +52,10 @@ NoTransitionPage<void> _page(Widget child, GoRouterState s) => NoTransitionPage(
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _SessionListenable(ref);
   ref.onDispose(refresh.dispose);
+  final rep = ref.watch(appModeProvider) == AppMode.rep;
+  final root = GlobalKey<NavigatorState>();
   return GoRouter(
+    navigatorKey: root,
     initialLocation: Routes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -63,8 +69,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
-      GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
-      ShellRoute(
+      GoRoute(path: Routes.login, builder: (_, _) => rep ? const RepLoginScreen() : const LoginScreen()),
+      if (rep) ...repRoutes(root) else ShellRoute(
         builder: (context, state, child) => AdminShell(location: state.matchedLocation, child: child),
         routes: [
           GoRoute(path: Routes.dashboard, pageBuilder: (_, s) => _page(const DashboardScreen(), s)),

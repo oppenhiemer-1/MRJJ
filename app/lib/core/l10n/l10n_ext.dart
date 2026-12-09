@@ -51,6 +51,7 @@ extension L10nX on BuildContext {
       'forbidden' when e.message.contains('device') => l.errDeviceBound,
       'forbidden' => l.errForbidden,
       'rep_not_allowed' => l.errRepNotAllowed,
+      'staff_not_allowed' => l.errStaffNotAllowed,
       'not_found' => l.errNotFound,
       _ => l.errGeneric(e.message),
     };

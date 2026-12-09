@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إضافة متجر — الصور — MRJ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F6921E',
+        'on-accent-orange': '#000000',
+        'success': '#2FBF71',
+        'on-success': '#000000',
+        'danger': '#E5484D',
+        'on-danger': '#181818',
+        'dark-ink': '#000000',
+        'dark-primary': '#FFF100',
+        'dark-on-primary': '#000000',
+        'dark-primary-container': '#F6921E',
+        'dark-on-primary-container': '#000000',
+        'dark-secondary': '#F6921E',
+        'dark-on-secondary': '#000000',
+        'dark-secondary-container': '#3D393A',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#FFFFFF',
+        'dark-on-tertiary': '#000000',
+        'dark-error': '#E5484D',
+        'dark-on-error': '#181818',
+        'dark-background': '#231F20',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#231F20',
+        'dark-surface-dim': '#1A1718',
+        'dark-surface-bright': '#3D393A',
+        'dark-surface-container-lowest': '#1A1718',
+        'dark-surface-container-low': '#282425',
+        'dark-surface-container': '#2E2A2B',
+        'dark-surface-container-high': '#3D393A',
+        'dark-surface-container-highest': '#4B4647',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-variant': '#3D393A',
+        'dark-on-surface-variant': '#C9C8C8',
+        'dark-outline': '#555051',
+        'dark-outline-variant': '#3D393A',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#231F20',
+        'dark-inverse-primary': '#231F20',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'control': '12px',
+        'card': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+        'section': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"Cairo"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '800' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .btn-hard-shadow { box-shadow: 3px 3px 0 #000000; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col justify-between gap-gutter-lg pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <button type="button" aria-label="رجوع" class="w-11 h-11 rounded-control bg-dark-surface-container border-2 border-dark-ink flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">إضافة متجر جديد</h1>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-primary tabular-nums">2 / 4</span>
+      </div>
+      <div class="grid grid-cols-4 gap-gutter-xs">
+        <div class="h-2 rounded-full bg-dark-primary border border-dark-ink"></div>
+        <div class="h-2 rounded-full bg-dark-primary border border-dark-ink"></div>
+        <div class="h-2 rounded-full bg-dark-surface-container-high border border-dark-ink"></div>
+        <div class="h-2 rounded-full bg-dark-surface-container-high border border-dark-ink"></div>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-lg">
+      <div>
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">2. صور المتجر</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">التقط صورة واضحة للواجهة الخارجية وداخل المتجر</p>
+      </div>
+
+      <!-- Camera Tile 1: Storefront (Captured) -->
+      <article class="p-gutter-md rounded-card bg-dark-surface-container border-2 border-dark-ink flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">واجهة المتجر</span>
+          <span data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-success text-on-success border-2 border-dark-ink font-label text-label-sm">تم الالتقاط</span>
+        </div>
+        <div class="relative h-44 rounded-control overflow-hidden border-2 border-dark-ink">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsSY4dRlUQ4xaW8ITqtl-IV_6D6Z9VI41mdLuv02BPoL_NpQiIw-JtpzFy8-ehM99GeA04RtT5RObTr4YudErrWrmFi0um6QSnyiVzB2GVaPej0MxeUNdh98H5bzqrTUnsRjoY_OuRanncywwheuzvGk8RHzbZJDfChVqiw2MCiczii76biCPFvuM5cSlpxbzCaV3M3V9ZfpUO6QnLLUdvpKegJl1f56aj0Yxf_idnHaHVHHRm" alt="صورة واجهة المتجر" class="w-full h-full object-cover">
+          <button type="button" class="absolute bottom-3 left-3 px-gutter-md py-gutter-xs rounded-control bg-dark-surface-container border-2 border-dark-ink text-dark-on-surface font-label text-label-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            <span>إعادة التقاط</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Camera Tile 2: Interior (Empty Trigger) -->
+      <button type="button" class="p-gutter-xl rounded-card bg-dark-surface-container border-2 border-dashed border-dark-primary flex flex-col items-center justify-center gap-gutter-sm min-h-44">
+        <span class="w-14 h-14 rounded-control bg-dark-surface-container-high border-2 border-dark-ink text-dark-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg-mobile" aria-hidden="true">add_a_photo</span>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">صورة داخل المتجر والثلاجات</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">اضغط لفتح الكاميرا</span>
+      </button>
+    </main>
+
+    <footer class="px-page-margin">
+      <button type="button" class="btn-hard-shadow w-full min-h-12 px-gutter-xl rounded-control bg-dark-primary text-dark-on-primary border-2 border-dark-ink font-label text-label-lg flex items-center justify-center gap-gutter-sm">
+        <span data-design-text-token="label-lg">التالي: جهة الاتصال</span>
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

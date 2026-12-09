@@ -112,6 +112,13 @@ class ApiClient {
         return r.data ?? <String, dynamic>{};
       });
 
+  /// Multipart upload of one file (photo binaries, plan section 8).
+  Future<Json> upload(String path, String filePath, String field, {String contentType = 'image/jpeg'}) => _wrap(() async {
+        final form = FormData.fromMap({field: await MultipartFile.fromFile(filePath, contentType: DioMediaType.parse(contentType))});
+        final r = await _dio.post<Json>(path, data: form);
+        return r.data ?? <String, dynamic>{};
+      });
+
   Future<Uint8List> bytes(String path, {Map<String, Object?>? query}) => _wrap(() async {
         final r = await _dio.get<List<int>>(path, queryParameters: _q(query), options: Options(responseType: ResponseType.bytes));
         return Uint8List.fromList(r.data ?? const []);

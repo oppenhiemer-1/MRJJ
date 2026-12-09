@@ -48,3 +48,19 @@ compared with Figma over two passes (`design/DIFF.md`). Bugs found and fixed alo
 - Demo shifts stayed open after the work day, so every rep showed "signal lost" in the evening.
 - Numbers inside translated messages used Western digits; bell badge overflowed; modal button order and map/rep-profile
   layout corrected to Figma.
+## iPhone rep app, first pass (2026-12-09)
+
+Flutter, same codebase; the phone build runs the rep app (plan 10), Windows previews it with `--rep`.
+- Server: `GET /sync/pull` (global `server_seq` cursor, scoped per role, geo as lat/lng) and `POST /sync/push`
+  (ordered ops through `applyOp`, rejected ops don't block the rest); `POST /photos/:id/upload`. 54 server tests pass.
+- Phone data layer: drift mirror of the synced tables plus an outbox of field-level ops; sync engine pushes, pulls
+  (pending local fields win), uploads photos; triggers on start, reconnect, 5 s after writes, every 2 min, and manually.
+- Screens from the Stitch export: login, home, stores (list, map), add store (4 steps, autosaved draft, GPS accuracy and
+  pin-move limits, duplicate check), store detail with check-in radius, visit (timer, cooperation, report, photos,
+  check-out), tasks, sync center.
+- `test/rep_screens_shots_test.dart` renders every screen at 390x844 into `build/rep_shots/` for comparison with Stitch.
+  17 app tests pass; analyze is clean.
+
+### Not done / blocked
+- iOS build and TestFlight need a Mac runner (Codemagic or GitHub Actions) and a paid Apple Developer account.
+- Manager view (plan 11), Face ID gate, mocked-location flag and background tracking are later milestones (see DECISIONS).

@@ -44,3 +44,19 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Login rate limit is configurable (`LOGIN_RATE_LIMIT`, default 10/min per IP; refresh 3x), so tests can raise it.
 - The demo seed runs in one transaction, so a failed run leaves no partial data.
 - Release signing is done by `app/tool/build_msix.ps1` with a cert-store thumbprint or a .pfx (password prompted, never stored); the manifest Publisher is set from the certificate subject at pack time.
+- iPhone rep app stays in the Flutter codebase (plan section 2); its layout reference is the Stitch export in `stitch_mrj_iphone_app_design/`, not Figma (client request, 2026-12-09). A native Swift rewrite was considered and dropped.
+- Rep screens are developed and visually checked on Windows in a 390x844 window (no Mac here); iOS builds run on a hosted macOS CI and ship through TestFlight.
+- One Flutter app, two modes: the phone build runs the rep app, the Windows build runs the admin app; `--rep` previews the rep app on Windows inside a 390x844 frame. Each mode rejects the other role at sign-in (`rep_not_allowed` / `staff_not_allowed`).
+- The phone app is rep-only for now; the read-only manager view (plan 11) comes in a later milestone, so supervisors and admins can't sign in on the phone yet.
+- Rep numbers use Arabic-Indic digits (`context.n`) like the admin app, although the Stitch frames show Western digits.
+- Store name and address sit on add-store step 1 under the map; the Stitch steps have no name field.
+- Territory is auto-selected when the rep has one; with several the rep picks it, because the phone has no territory shapes to match the position against.
+- "Continue anyway" on a duplicate warning appends the rep's reason to the store notes (no dedicated column yet).
+- Mocked-location detection is read from the GPS fix but not stored yet (no server column); records aren't flagged until the server gains one.
+- Face ID / passcode gate on reopen (plan 10.1) is not built yet; the cached session restores offline.
+- Shift start/stop is kept on the phone only until shifts and tracking land (milestone 6).
+- Store list chips follow Stitch (all, approved, pending, benchmark); search covers name, address and contact phone. Size, category and last-visited filters are not on the phone yet.
+- The rep store map shows plain pins without clustering (a rep sees only their territories).
+- Visits open longer than `visit_auto_close_hours` are closed by the phone at its next sync (check-in + limit, `auto_closed = true`).
+- A different rep signing in on a phone clears all local tables first.
+- The Windows preview picks photos from files, since Windows has no camera API in image_picker; phones use the camera only.
