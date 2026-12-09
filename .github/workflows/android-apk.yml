@@ -70,11 +70,14 @@ jobs:
         run: |
           BUILD=$(git rev-list --count HEAD)
           VERSION=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
-          ARGS=(--release --build-number="$BUILD" --target-platform android-arm,android-arm64)
+          ARGS=(--release --build-number="$BUILD")
           if [ -n "$SERVER" ]; then ARGS+=(--dart-define=API_BASE="${SERVER%/}"); fi
-          flutter build apk "${ARGS[@]}"
-          mkdir -p ../dist
+          flutter build apk "${ARGS[@]}" --target-platform android-arm,android-arm64
+          mkdir -p ../dist ../dist-emulator
           cp build/app/outputs/flutter-apk/app-release.apk "../dist/MRJ-$VERSION-$BUILD.apk"
+          # Same app for the Android emulator on a PC (x86_64); kept apart so the testers' APK stays small.
+          flutter build apk "${ARGS[@]}" --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist-emulator/MRJ-$VERSION-$BUILD-emulator.apk"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -82,3 +85,10 @@ jobs:
           path: dist/*.apk
           retention-days: 30
           compression-level: 0 # APKs are already compressed
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MRJ-android-emulator
+          path: dist-emulator/*.apk
+          retention-days: 7
+          compression-level: 0
