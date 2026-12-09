@@ -87,7 +87,7 @@
    إذا طلب `flutter doctor` تثبيت CocoaPods فشغّل `brew install cocoapods`.
 3. انسخ المشروع من GitHub. يجب أن يكون للشريك صلاحية على المستودع الخاص (Settings ثم Collaborators):
    ```bash
-   git clone https://github.com/<الحساب>/<المستودع>.git ~/mrj
+   git clone https://github.com/oppenhiemer-1/MRJJ.git ~/mrj
    ```
 4. في Xcode افتح **Settings** ثم **Accounts** واضغط **+** لإضافة حساب Apple المدفوع.
 
