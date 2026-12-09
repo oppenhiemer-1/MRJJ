@@ -60,3 +60,8 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Visits open longer than `visit_auto_close_hours` are closed by the phone at its next sync (check-in + limit, `auto_closed = true`).
 - A different rep signing in on a phone clears all local tables first.
 - The Windows preview picks photos from files, since Windows has no camera API in image_picker; phones use the camera only.
+- iOS bundle ID is `iq.mrj.mobile` until the client gives one (plan 15 lists it as client input); iPhone only (`TARGETED_DEVICE_FAMILY = 1`), portrait only.
+- iOS builds run on Codemagic (`codemagic.yaml`): an unsigned build check on every push, and a manual signed TestFlight workflow using CLI signing with `--create`. Steps in `docs/ios-release.md`.
+- The iOS icon is the brand icon flattened onto #231F20, since App Store icons cannot be transparent. The launch screen is the logo on #231F20.
+- Info.plist sets Arabic as the development region, `ITSAppUsesNonExemptEncryption = false` (HTTPS only), and allows plain HTTP to the local network only, for testing against a dev server.
+- The certificate private key lives outside the repo (`Documents\MRJ-keys`) and goes into Codemagic as a secret variable.

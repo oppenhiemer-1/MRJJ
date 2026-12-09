@@ -64,3 +64,7 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 ### Not done / blocked
 - iOS build and TestFlight need a Mac runner (Codemagic or GitHub Actions) and a paid Apple Developer account.
 - Manager view (plan 11), Face ID gate, mocked-location flag and background tracking are later milestones (see DECISIONS).
+
+## iOS release setup (2026-12-09)
+- iOS project: bundle ID `iq.mrj.mobile`, iPhone only, portrait, location and camera permission texts in Arabic and English, opaque icon set and dark launch screen.
+- `codemagic.yaml`: `ios-check` (analyze, test, unsigned iOS build) and `ios-testflight` (signed build to TestFlight). Not run yet: the repo has no remote, and TestFlight needs a paid Apple Developer account and the server on HTTPS.
