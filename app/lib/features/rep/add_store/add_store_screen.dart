@@ -250,6 +250,7 @@ class _AddStoreScreenState extends ConsumerState<AddStoreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(thresholdsProvider); // keeps _t live: Riverpod 3 pauses providers nobody watches
     final l = context.l;
     final titles = [l.repStepLocation, l.repStepPhotos, l.repStepContact, l.repStepClassify];
     final nextLabels = [l.repNextPhotos, l.repNextContact, l.repNextClassify, l.repSaveStore];

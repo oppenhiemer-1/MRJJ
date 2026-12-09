@@ -52,10 +52,17 @@ class Thresholds {
   double get visitAutoCloseHours => _v('visit_auto_close_hours', 4);
 }
 
+Thresholds _thresholdsOf(List<LocalSetting> rows) => Thresholds({for (final r in rows) r.key: r.value});
+
+/// Live thresholds for screens that watch them.
 final thresholdsProvider = StreamProvider<Thresholds>((ref) {
   final db = ref.watch(localDbProvider);
-  return db.select(db.settings).watch().map((rows) => Thresholds({for (final r in rows) r.key: r.value}));
+  return db.select(db.settings).watch().map(_thresholdsOf);
 });
+
+/// One-shot read for actions. Not `ref.read(thresholdsProvider.future)`: Riverpod 3 pauses a
+/// provider nobody listens to, so that future never completes (it froze sync on the phone).
+Future<Thresholds> readThresholds(LocalDb db) async => _thresholdsOf(await db.select(db.settings).get());
 
 extension LocalLookupList on List<LocalLookup> {
   List<LocalLookup> ofKind(String kind) => where((l) => l.kind == kind).toList();
@@ -371,13 +378,16 @@ class SyncController extends Notifier<SyncState> {
 
   Future<SyncReport> run() async {
     state = SyncState(running: true, last: state.last);
-    final repo = ref.read(repRepositoryProvider);
-    final rep = ref.read(repUserProvider).id;
-    await repo.claimFor(rep);
-    await repo.autoCloseStale(rep, (await ref.read(thresholdsProvider.future)).visitAutoCloseHours);
-    final report = await ref.read(syncEngineProvider).run();
-    state = SyncState(last: report);
-    return report;
+    var report = state.last;
+    try {
+      final repo = ref.read(repRepositoryProvider);
+      final rep = ref.read(repUserProvider).id;
+      await repo.claimFor(rep);
+      await repo.autoCloseStale(rep, (await readThresholds(ref.read(localDbProvider))).visitAutoCloseHours);
+      return report = await ref.read(syncEngineProvider).run();
+    } finally {
+      if (ref.mounted) state = SyncState(last: report); // signed out mid-sync: nothing to update
+    }
   }
 
   Future<void> retryFailed() async {

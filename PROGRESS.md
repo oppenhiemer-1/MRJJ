@@ -72,4 +72,9 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 ## Android and test distribution (2026-12-09)
 - Android platform added (permissions, adaptive icon, dark splash, release signing via `key.properties`). Server address can be set on the phone sign-in screen. 19 app tests and 54 server tests pass; analyze and typecheck are clean.
 - `.github/workflows/android-apk.yml` builds the signed APK; `ios-check.yml` compiles iOS unsigned. `scripts/ios-testflight.sh` builds and archives on the partner's Mac. `scripts/start-test-server.cmd` exposes the local API through a Cloudflare quick tunnel.
-- Guide for the whole flow: `docs/test-release.md`. The Android build has not been run yet (no local Android SDK).
+- Guide for the whole flow: `docs/test-release.md`. The Android build first ran on GitHub Actions on 2026-12-10.
+
+## First run on an Android emulator (2026-12-10)
+- CI APK builds on GitHub (JDK 21); a separate x86_64 `MRJ-android-emulator` artifact runs on a PC emulator (Android 12 image, WHPX).
+- Sign-in through the Cloudflare tunnel works. Found and fixed: the first sync after sign-in never finished on a phone. `ref.read(thresholdsProvider.future)` never completes in Riverpod 3 when nothing watches the provider; sync and store check-in now read thresholds straight from the local DB (`readThresholds`), the add-store screen watches them, and `SyncController.run` always clears its busy state. Regression test: `test/sync_controller_test.dart`.
+- The quick tunnel URL died after a few hours ("Tunnel not found"); restarting it gives a new address that testers must enter again.

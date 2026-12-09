@@ -40,7 +40,7 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
     setState(() => _busy = true);
     try {
       final fix = await ref.read(locationServiceProvider).current();
-      final limit = (await ref.read(thresholdsProvider.future)).checkinRadiusM;
+      final limit = (await readThresholds(ref.read(localDbProvider))).checkinRadiusM;
       final d = distanceM(fix.lat, fix.lng, store.lat, store.lng);
       if (!mounted) return;
       if (d > limit) {

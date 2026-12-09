@@ -195,6 +195,7 @@ class _ServerDialogState extends State<_ServerDialog> {
                 label: l.repServerTitle,
                 hint: 'https://',
                 controller: _url,
+                keyboardType: TextInputType.url,
                 validator: (v) => Env.normalizeServer(v ?? '') == null ? l.repServerInvalid : null,
                 onSubmitted: (_) => _save(),
               ),
