@@ -1,0 +1,26 @@
+# Proves the iPhone app compiles (unsigned) before it is built on the partner's Mac for TestFlight.
+# Manual only: macOS minutes count ten times against the free quota of a private repository.
+name: iOS build check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: Build iOS (no code signing)
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter build ios --release --no-codesign

@@ -39,6 +39,11 @@ class SessionStore {
   Future<String?> get cachedUser => _s.read(key: _kUser);
   Future<void> saveUser(String json) => _s.write(key: _kUser, value: json);
 
+  /// Server address chosen on the phone's sign-in screen; null means the build's API_BASE.
+  static const _kServer = 'mrj.server';
+  Future<String?> get server => _s.read(key: _kServer);
+  Future<void> saveServer(String? url) => url == null ? _s.delete(key: _kServer) : _s.write(key: _kServer, value: url);
+
   Future<String?> get locale => _s.read(key: _kLocale);
   Future<void> saveLocale(String code) => _s.write(key: _kLocale, value: code);
 }

@@ -630,5 +630,10 @@
   "repDuplicateNote": "Duplicate reason: {reason}",
   "repStoreSaved": "Store saved, pending review",
   "repVisitsTodayKpi": "Visits today",
-  "galleryPhone": "Phone components (rep)"
+  "galleryPhone": "Phone components (rep)",
+  "repServerLabel": "Server: {host}",
+  "repServerTitle": "Server address",
+  "repServerBody": "For testing only: the address your admin sent you, such as https://xxxx.trycloudflare.com",
+  "repServerInvalid": "Enter a valid address starting with https://",
+  "repServerReset": "Default address"
 }

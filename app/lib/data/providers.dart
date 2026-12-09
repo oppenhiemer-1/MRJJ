@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_mode.dart';
+import '../core/env.dart';
 import '../core/errors.dart';
 import 'admin_api.dart';
 import 'api_client.dart';
@@ -13,8 +14,26 @@ import 'session_store.dart';
 
 final sessionStoreProvider = Provider<SessionStore>((ref) => SessionStore());
 
+/// Server address saved on this device at start-up (read in main), or null for the build's API_BASE.
+final savedServerProvider = Provider<String?>((_) => null);
+
+/// The server the app talks to. Testers can change it on the phone's sign-in screen.
+class ServerController extends Notifier<String> {
+  @override
+  String build() => ref.read(savedServerProvider) ?? Env.apiBase;
+
+  /// Saves [url] (already normalised) or, when null, returns to the build's default.
+  Future<void> set(String? url) async {
+    await ref.read(sessionStoreProvider).saveServer(url);
+    state = url ?? Env.apiBase;
+    ref.read(apiClientProvider).useServer(state);
+  }
+}
+
+final serverProvider = NotifierProvider<ServerController, String>(ServerController.new);
+
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final client = ApiClient(ref.watch(sessionStoreProvider));
+  final client = ApiClient(ref.watch(sessionStoreProvider), server: ref.read(serverProvider));
   client.onSessionExpired = () => ref.read(sessionProvider.notifier).expire();
   return client;
 });

@@ -65,3 +65,11 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - The iOS icon is the brand icon flattened onto #231F20, since App Store icons cannot be transparent. The launch screen is the logo on #231F20.
 - Info.plist sets Arabic as the development region, `ITSAppUsesNonExemptEncryption = false` (HTTPS only), and allows plain HTTP to the local network only, for testing against a dev server.
 - The certificate private key lives outside the repo (`Documents\MRJ-keys`) and goes into Codemagic as a secret variable.
+- The phone app now targets Android as well as iPhone (same Flutter code, id `iq.mrj.mobile` on both, portrait only). Directions open Apple Maps on iPhone and Google Maps on Android.
+- iPhone TestFlight builds are made on the partner's Mac with Xcode automatic signing (`scripts/ios-testflight.sh`); the Codemagic setup was removed. A manual unsigned iOS compile check runs on GitHub's macOS runners.
+- Android APKs are built on GitHub Actions, because this PC's connection (about 1 Mbps) makes the 4-5 GB Android SDK impractical. Testers install the APK directly; no Play Store for now.
+- The Android release key is a PKCS12 file made with openssl, kept in `Documents\MRJ-keys` and passed to GitHub as repository secrets.
+- Build number on both platforms is the git commit count, so every build is higher than the last.
+- Test server: the dev API on this PC behind a Cloudflare quick tunnel (`scripts/start-test-server.cmd`). The tunnel address changes on every start, so the phone sign-in screen has a server address setting stored on the device (build default: `API_BASE`).
+- Fastify trusts `X-Forwarded-For` from loopback only, so behind the tunnel the login rate limit applies per tester, not to everyone at once.
+- Android allows plain HTTP only to `10.0.2.2` and `localhost` (a dev server reached from the emulator); everything else is HTTPS.

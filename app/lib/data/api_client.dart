@@ -12,10 +12,10 @@ import 'session_store.dart';
 
 /// Thin HTTP client: bearer auth, one-flight token refresh, server error mapping.
 class ApiClient {
-  ApiClient(this._store, {Dio? dio, this.onSessionExpired})
+  ApiClient(this._store, {Dio? dio, this.onSessionExpired, String server = Env.apiBase})
       : _dio = dio ??
             Dio(BaseOptions(
-              baseUrl: '${Env.apiBase}${Env.apiPrefix}',
+              baseUrl: '$server${Env.apiPrefix}',
               connectTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 60),
             )) {
@@ -47,6 +47,9 @@ class ApiClient {
 
   final Dio _dio;
   final SessionStore _store;
+
+  /// Points every later request at another server, e.g. a test tunnel picked on the phone.
+  void useServer(String server) => _dio.options.baseUrl = '$server${Env.apiPrefix}';
   void Function()? onSessionExpired;
   Future<bool>? _refreshing;
 

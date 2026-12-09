@@ -68,3 +68,8 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 ## iOS release setup (2026-12-09)
 - iOS project: bundle ID `iq.mrj.mobile`, iPhone only, portrait, location and camera permission texts in Arabic and English, opaque icon set and dark launch screen.
 - `codemagic.yaml`: `ios-check` (analyze, test, unsigned iOS build) and `ios-testflight` (signed build to TestFlight). Not run yet: the repo has no remote, and TestFlight needs a paid Apple Developer account and the server on HTTPS.
+
+## Android and test distribution (2026-12-09)
+- Android platform added (permissions, adaptive icon, dark splash, release signing via `key.properties`). Server address can be set on the phone sign-in screen. 19 app tests and 54 server tests pass; analyze and typecheck are clean.
+- `.github/workflows/android-apk.yml` builds the signed APK; `ios-check.yml` compiles iOS unsigned. `scripts/ios-testflight.sh` builds and archives on the partner's Mac. `scripts/start-test-server.cmd` exposes the local API through a Cloudflare quick tunnel.
+- Guide for the whole flow: `docs/test-release.md`. The Android build has not been run yet (no local Android SDK).

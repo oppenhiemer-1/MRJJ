@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/env.dart';
 import '../../core/l10n/l10n_ext.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/providers.dart';
@@ -45,10 +46,18 @@ class _RepLoginScreenState extends ConsumerState<RepLoginScreen> {
     }
   }
 
+  Future<void> _editServer() async {
+    final picked = await showDialog<_ServerChoice>(context: context, builder: (_) => _ServerDialog(current: ref.read(serverProvider)));
+    if (picked == null) return;
+    await ref.read(serverProvider.notifier).set(picked.url);
+    if (mounted) setState(() => _error = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final version = ref.watch(installedVersionProvider).value;
+    final server = Uri.parse(ref.watch(serverProvider)).host;
     return Scaffold(
       backgroundColor: BrandTokens.ink,
       body: SafeArea(
@@ -114,6 +123,11 @@ class _RepLoginScreenState extends ConsumerState<RepLoginScreen> {
                       onPressed: () => ref.read(localeProvider.notifier).set(Locale(context.isAr ? 'en' : 'ar')),
                       child: Text(l.language, style: RepText.label(BrandTokens.yellow)),
                     ),
+                    TextButton.icon(
+                      onPressed: _editServer,
+                      icon: const Icon(Icons.dns_outlined, size: 18, color: BrandTokens.mute),
+                      label: Text(l.repServerLabel(server), style: RepText.labelSm(BrandTokens.mute)),
+                    ),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Container(width: 10, height: 10, decoration: const BoxDecoration(shape: BoxShape.circle, color: BrandTokens.success)),
                       const SizedBox(width: RepTokens.sm),
@@ -124,6 +138,75 @@ class _RepLoginScreenState extends ConsumerState<RepLoginScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Result of the server dialog: a new address, or null to go back to the build's default.
+class _ServerChoice {
+  const _ServerChoice(this.url);
+  final String? url;
+}
+
+class _ServerDialog extends StatefulWidget {
+  const _ServerDialog({required this.current});
+
+  final String current;
+
+  @override
+  State<_ServerDialog> createState() => _ServerDialogState();
+}
+
+class _ServerDialogState extends State<_ServerDialog> {
+  late final _url = TextEditingController(text: widget.current);
+  final _form = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _url.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_form.currentState!.validate()) Navigator.pop(context, _ServerChoice(Env.normalizeServer(_url.text)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Dialog(
+      backgroundColor: BrandTokens.ink2,
+      insetPadding: const EdgeInsets.all(RepTokens.margin),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RepTokens.radiusCard), side: const BorderSide(color: BrandTokens.line, width: 2)),
+      child: Padding(
+        padding: const EdgeInsets.all(RepTokens.lg),
+        child: Form(
+          key: _form,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(l.repServerTitle, style: RepText.headline()),
+            const SizedBox(height: RepTokens.sm),
+            Text(l.repServerBody, style: RepText.body()),
+            const SizedBox(height: RepTokens.md),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: RepField(
+                label: l.repServerTitle,
+                hint: 'https://',
+                controller: _url,
+                validator: (v) => Env.normalizeServer(v ?? '') == null ? l.repServerInvalid : null,
+                onSubmitted: (_) => _save(),
+              ),
+            ),
+            const SizedBox(height: RepTokens.lg),
+            RepButton(label: l.save, icon: Icons.check, onPressed: _save),
+            const SizedBox(height: RepTokens.sm),
+            Row(children: [
+              Expanded(child: TextButton(onPressed: () => Navigator.pop(context, const _ServerChoice(null)), child: Text(l.repServerReset, style: RepText.label(BrandTokens.yellow)))),
+              Expanded(child: TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel, style: RepText.label(BrandTokens.mute)))),
+            ]),
+          ]),
         ),
       ),
     );

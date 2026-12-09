@@ -1,0 +1,84 @@
+# Builds the signed Android APK for testers on GitHub's servers (no Android tools needed locally).
+# Runs on every push to main that touches the app, or by hand from the Actions tab with an optional
+# server address. The APK is attached to the run as the "MRJ-android" artifact. Steps: docs/test-release.md
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+    inputs:
+      server:
+        description: Server address the app starts with (testers can still change it on the sign-in screen)
+        required: false
+        default: ''
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # build number = commit count
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2 # same as local development
+          channel: stable
+          cache: true
+
+      - name: Release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD repository secrets (docs/test-release.md)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mrj-release.p12"
+          {
+            echo "storeFile=$RUNNER_TEMP/mrj-release.p12"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=mrj"
+          } > app/android/key.properties
+
+      - name: Analyze and test
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter analyze
+          flutter test
+
+      - name: Build APK
+        working-directory: app
+        env:
+          SERVER: ${{ inputs.server }}
+        run: |
+          BUILD=$(git rev-list --count HEAD)
+          VERSION=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
+          ARGS=(--release --build-number="$BUILD" --target-platform android-arm,android-arm64)
+          if [ -n "$SERVER" ]; then ARGS+=(--dart-define=API_BASE="${SERVER%/}"); fi
+          flutter build apk "${ARGS[@]}"
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-release.apk "../dist/MRJ-$VERSION-$BUILD.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MRJ-android
+          path: dist/*.apk
+          retention-days: 30
+          compression-level: 0 # APKs are already compressed

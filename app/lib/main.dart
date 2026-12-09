@@ -9,6 +9,7 @@ import 'core/l10n/l10n_ext.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/providers.dart';
+import 'data/session_store.dart';
 import 'features/rep/widgets/phone_preview.dart';
 
 /// Accepts `--route=/stores` (or any app path) to open that screen after sign-in, and `--rep` to run
@@ -18,8 +19,10 @@ Future<void> main(List<String> args) async {
   await initializeDateFormatting();
   const flag = '--route=';
   final route = args.where((a) => a.startsWith(flag)).map((a) => a.substring(flag.length)).firstOrNull;
+  final server = await SessionStore().server;
   runApp(ProviderScope(
     overrides: [
+      if (server != null) savedServerProvider.overrideWithValue(server),
       if (route != null && route.startsWith('/')) launchRouteProvider.overrideWithValue(route),
       if (args.contains('--rep')) appModeProvider.overrideWithValue(AppMode.rep),
     ],
