@@ -155,7 +155,12 @@ Future<void> _loadFonts() async {
   while (!Directory('${dir.path}/material_fonts').existsSync() && dir.parent.path != dir.path) {
     dir = dir.parent;
   }
-  final icons = File('${dir.path}/material_fonts/materialicons-regular.otf');
+  // The file name's case differs between SDK installs; icons are cosmetic here, so carry on without them.
+  final fonts = Directory('${dir.path}/material_fonts');
+  final icons = fonts.existsSync()
+      ? fonts.listSync().whereType<File>().where((f) => RegExp(r'materialicons-regular\.(otf|ttf)$', caseSensitive: false).hasMatch(f.path)).firstOrNull
+      : null;
+  if (icons == null) return;
   final loader = FontLoader('MaterialIcons')..addFont(icons.readAsBytes().then((b) => ByteData.sublistView(b)));
   await loader.load();
 }
