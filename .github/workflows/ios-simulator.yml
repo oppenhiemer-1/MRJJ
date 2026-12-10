@@ -1,0 +1,141 @@
+# Runs the real iPhone app on an iOS simulator against a local server with demo data, walks the
+# rep's main screens (app/integration_test/iphone_tour_test.dart) and keeps full-screen simulator
+# screenshots as the "iphone-screens" artifact. Needs no Apple account.
+# Push to the ios-sim branch, or run by hand. macOS minutes are free while the repo is public.
+name: iPhone simulator tour
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-sim]
+
+jobs:
+  tour:
+    # Both Mac kinds: arm64 jobs went unassigned for capacity on 2026-12-10, and Intel runners can be
+    # slow (a build once took over 30 minutes). Whichever gets a machine gives the screenshots.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: PostgreSQL with PostGIS
+        run: |
+          # conda-forge, not Homebrew: Homebrew's postgis needs an arm64-only openjdk on Intel Macs.
+          case "$(uname -m)" in arm64) PLAT=osx-arm64 ;; *) PLAT=osx-64 ;; esac
+          curl -fsSL "https://micro.mamba.pm/api/micromamba/$PLAT/latest" | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/pg" -c conda-forge postgresql=16 postgis
+          PGBIN="$RUNNER_TEMP/pg/bin"
+          DATA="$RUNNER_TEMP/pgdata"
+          "$PGBIN/initdb" -D "$DATA" -U "$(whoami)" --auth=trust -E UTF8 --locale=C >/dev/null
+          "$PGBIN/pg_ctl" -D "$DATA" -l "$RUNNER_TEMP/postgres.log" -o "-p 5432" start
+          "$PGBIN/createdb" mrj
+          echo "PGBIN=$PGBIN" >> "$GITHUB_ENV"
+
+      - name: Server with demo data
+        working-directory: server
+        run: |
+          DEMO=$(openssl rand -hex 12)
+          echo "::add-mask::$DEMO"
+          {
+            echo "DATABASE_URL=postgres://$(whoami)@localhost:5432/mrj"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "ADMIN_PASSWORD=$(openssl rand -hex 12)"
+            echo "DEMO_PASSWORD=$DEMO"
+            echo "DEMO_STORES=600"
+            echo "STORAGE_DRIVER=local"
+            echo "LOGIN_RATE_LIMIT=1000"
+          } > .env
+          set -a; . ./.env; set +a
+          npm ci
+          npm run migrate
+          npm run seed:demo
+          nohup npx tsx src/index.ts > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/health && break; sleep 1; done
+          echo "TOUR_PASSWORD=$DEMO" >> "$GITHUB_ENV"
+          # A store of rep01's to visit; the simulator is placed on its pin.
+          ROW=$("$PGBIN/psql" -At -F'|' -d mrj -c "select s.name, round(st_y(s.location::geometry)::numeric, 6), round(st_x(s.location::geometry)::numeric, 6) from stores s join users u on u.id = s.owner_rep_id where u.username = 'rep01' and s.status = 'approved' and s.deleted_at is null order by s.created_at desc limit 1")
+          echo "Visiting: $ROW"
+          echo "TOUR_STORE=$(echo "$ROW" | cut -d'|' -f1)" >> "$GITHUB_ENV"
+          echo "TOUR_LAT=$(echo "$ROW" | cut -d'|' -f2)" >> "$GITHUB_ENV"
+          echo "TOUR_LNG=$(echo "$ROW" | cut -d'|' -f3)" >> "$GITHUB_ENV"
+
+      - name: iPhone simulator
+        run: |
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          PICK=$(python3 - "$RUNNER_TEMP/devices.json" <<'EOF'
+          import json, sys
+          d = json.load(open(sys.argv[1]))['devices']
+          runtimes = sorted((r for r in d if '.iOS-' in r), key=lambda r: [int(x) for x in r.split('.iOS-')[1].split('-')])
+          for r in reversed(runtimes):
+              phones = [x for x in d[r] if x['name'].startswith('iPhone')]
+              best = [x for x in phones if x['name'].endswith('Pro Max')] or phones
+              if best:
+                  print(best[-1]['udid'], best[-1]['name'], r.split('.')[-1])
+                  break
+          EOF
+          )
+          echo "Simulator: $PICK"
+          UDID=${PICK%% *}
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl location "$UDID" set "$TOUR_LAT,$TOUR_LNG"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Tour
+        working-directory: app
+        run: |
+          SHOTS="$RUNNER_TEMP/shots"
+          mkdir -p "$SHOTS"
+          # Screenshot service for the test: turns NN_name.request into NN_name.png.
+          (
+            while true; do
+              for r in "$SHOTS"/*.request; do
+                [ -e "$r" ] || continue
+                xcrun simctl io "$UDID" screenshot "${r%.request}.png" >/dev/null 2>&1
+                rm -f "$r"
+              done
+              sleep 0.3
+            done
+          ) &
+          flutter pub get
+          flutter gen-l10n
+          DEFINES=(--dart-define=API_BASE=http://127.0.0.1:8080 --dart-define=SHOTS_DIR="$SHOTS"
+            --dart-define=TOUR_PASSWORD="$TOUR_PASSWORD" --dart-define=TOUR_STORE="$TOUR_STORE")
+          # The tour is built once, installed and granted location before it starts (a grant made before
+          # the app exists is lost, and the test cannot tap iOS's own prompt); flutter drive runs that app.
+          flutter build ios --simulator --debug --target=integration_test/iphone_tour_test.dart "${DEFINES[@]}"
+          APP=build/ios/iphonesimulator/Runner.app
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location-always iq.mrj.mobile
+          for l in ar en; do plutil -p "$APP/$l.lproj/InfoPlist.strings"; done
+          set +e
+          flutter drive -d "$UDID" --driver=test_driver/integration_test.dart \
+            --target=integration_test/iphone_tour_test.dart --use-application-binary="$APP" \
+            "${DEFINES[@]}" 2>&1 | tee "$RUNNER_TEMP/tour.log"
+          status=${PIPESTATUS[0]}
+          xcrun simctl io "$UDID" screenshot "$SHOTS/zz_end.png" >/dev/null 2>&1
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screens-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/shots/*.png
+            ${{ runner.temp }}/server.log
+            ${{ runner.temp }}/tour.log

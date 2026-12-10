@@ -1,0 +1,6 @@
+/* Texts iOS shows in its permission prompts on an Arabic iPhone. English: en.lproj/InfoPlist.strings. */
+"NSLocationWhenInUseUsageDescription" = "يستخدم التطبيق موقعك لتسجيل مواقع المتاجر والتحقق من الزيارات.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "أثناء الوردية فقط يسجّل التطبيق موقعك، حتى والشاشة مقفلة، ليرى مشرفك مسار يومك.";
+"NSCameraUsageDescription" = "يستخدم التطبيق الكاميرا لتصوير واجهة المتجر والرفوف.";
+"NSPhotoLibraryUsageDescription" = "لا يقرأ التطبيق صورك؛ الصور تُلتقط بالكاميرا فقط.";
+"NSFaceIDUsageDescription" = "يطلب التطبيق Face ID أو رمز الهاتف عند العودة إليه حتى لا يرى بيانات العمل غيرك.";
