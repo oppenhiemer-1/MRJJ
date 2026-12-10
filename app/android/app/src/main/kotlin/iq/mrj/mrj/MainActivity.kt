@@ -1,5 +1,6 @@
 package iq.mrj.mrj
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FragmentActivity: local_auth shows the system fingerprint / screen-lock prompt (plan 10.1 app lock).
+class MainActivity : FlutterFragmentActivity()

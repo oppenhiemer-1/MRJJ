@@ -2,4 +2,6 @@
 <resources>
     <!-- BrandTokens.ink -->
     <color name="brand_ink">#231F20</color>
+    <!-- BrandTokens.yellow: launcher icon field (plan 4.4) -->
+    <color name="brand_yellow">#FFF100</color>
 </resources>

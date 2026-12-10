@@ -6,6 +6,7 @@ import '../../core/l10n/l10n_ext.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/providers.dart';
 import '../admin/shell/version_gate.dart';
+import 'privacy_screen.dart';
 import 'widgets/rep_ui.dart';
 
 /// Stitch screen 1: logo tile, title, username/password card, offline footer (plan 10.1).
@@ -128,6 +129,7 @@ class _RepLoginScreenState extends ConsumerState<RepLoginScreen> {
                       icon: const Icon(Icons.dns_outlined, size: 18, color: BrandTokens.mute),
                       label: Text(l.repServerLabel(server), style: RepText.labelSm(BrandTokens.mute)),
                     ),
+                    const PrivacyLink(),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Container(width: 10, height: 10, decoration: const BoxDecoration(shape: BoxShape.circle, color: BrandTokens.success)),
                       const SizedBox(width: RepTokens.sm),

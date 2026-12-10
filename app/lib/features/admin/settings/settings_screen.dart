@@ -489,6 +489,7 @@ List<(String, String, String)> _thresholds(L10n l) => [
       ('signal_lost_minutes', l.thrSignalLost, l.unitMinutes),
       ('tracking_min_accuracy_m', l.thrTrackingAccuracy, l.unitMeters),
       ('stale_store_days', l.thrStaleDays, l.unitDays),
+      ('app_lock_minutes', l.thrAppLock, l.unitMinutes),
     ];
 
 class _Thresholds extends ConsumerWidget {
