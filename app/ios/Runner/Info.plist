@@ -65,17 +65,17 @@
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>يستخدم التطبيق موقعك لتسجيل مواقع المتاجر والتحقق من الزيارات. Your location is used to pin stores and confirm visits.</string>
+	<string>يستخدم التطبيق موقعك لتسجيل مواقع المتاجر والتحقق من الزيارات.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>أثناء الوردية فقط يسجّل التطبيق موقعك، حتى والشاشة مقفلة، ليرى مشرفك مسار يومك. During your shift only, the app records your location, also with the screen locked, so your supervisor sees the day's route.</string>
+	<string>أثناء الوردية فقط يسجّل التطبيق موقعك، حتى والشاشة مقفلة، ليرى مشرفك مسار يومك.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>يستخدم التطبيق الكاميرا لتصوير واجهة المتجر والرفوف. The camera is used to photograph storefronts and shelves.</string>
+	<string>يستخدم التطبيق الكاميرا لتصوير واجهة المتجر والرفوف.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>لا يقرأ التطبيق صورك؛ الصور تُلتقط بالكاميرا فقط. The app takes photos with the camera only and does not read your library.</string>
+	<string>لا يقرأ التطبيق صورك؛ الصور تُلتقط بالكاميرا فقط.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>
@@ -88,6 +88,6 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>يطلب التطبيق Face ID أو رمز الهاتف عند العودة إليه حتى لا يرى بيانات العمل غيرك. Face ID or your passcode is asked when you return to the app, so only you see the work data.</string>
+	<string>يطلب التطبيق Face ID أو رمز الهاتف عند العودة إليه حتى لا يرى بيانات العمل غيرك.</string>
 </dict>
 </plist>

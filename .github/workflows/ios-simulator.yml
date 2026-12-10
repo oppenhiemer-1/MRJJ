@@ -89,8 +89,6 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           xcrun simctl location "$UDID" set "$TOUR_LAT,$TOUR_LNG"
-          # Location granted ahead, so no system prompt stops the tour.
-          xcrun simctl privacy "$UDID" grant location-always iq.mrj.mobile || true
           echo "UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Tour
@@ -111,6 +109,12 @@ jobs:
           ) &
           flutter pub get
           flutter gen-l10n
+          # Install the app once and grant location ahead, so no iOS prompt (which the test cannot tap)
+          # stops the tour; a grant before the app exists is lost. flutter test then updates it in place.
+          flutter build ios --simulator --debug
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl privacy "$UDID" grant location-always iq.mrj.mobile
+          for l in ar en; do plutil -p "build/ios/iphonesimulator/Runner.app/$l.lproj/InfoPlist.strings"; done
           set +e
           flutter test integration_test/iphone_tour_test.dart -d "$UDID" \
             --dart-define=API_BASE=http://127.0.0.1:8080 \

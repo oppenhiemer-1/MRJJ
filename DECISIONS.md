@@ -119,3 +119,4 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - The client's reps use iPhone only (as the plan says); Android will not be used. The APK still builds on push but is no longer maintained or tested; the iOS build check now runs on every app push.
 - iOS CI runs on macos-26-intel: macos-latest (arm64) jobs were left unassigned for capacity on 2026-12-10.
 - iPhone releases are built, signed and uploaded to TestFlight by GitHub Actions (ios-release.yml) with an App Store Connect API key, so no Mac is needed; reps get the app by TestFlight first, then as an Unlisted App Store app.
+- The first iPhone release keeps the sslip.io server address (client decision, 2026-12-10); moving to an own domain later needs a new app build that every rep installs.
