@@ -193,3 +193,4 @@ Gaps found while writing the user guide, fixed:
 - ios-release.yml: tag ios-v* → archive, sign (automatic, API key) and upload to App Store Connect; build number = commit count.
 - docs/app-store-ar.md: Apple account to TestFlight steps, store listing, App Privacy answers, review notes, distribution.
 - User guide: iPhone install (TestFlight / App Store), iPhone location permission steps and background tips; Android kept as an unused fallback.
+- 2026-12-11: the full iPhone simulator tour passed on an Intel Mac (sign-in, first sync, shift start with location, store search, check-in, cooperation and report, check-out, tasks, sync, map); the server log shows every request at 200. Permission prompts now show one language each.
