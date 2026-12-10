@@ -65,8 +65,9 @@ class SessionController extends AsyncNotifier<AppUser?> {
     }
   }
 
-  /// The Windows admin app is for supervisors and admins (plan 5); the phone app is for reps (plan 10).
-  bool _wrongApp(AppUser u) => (ref.read(appModeProvider) == AppMode.rep) != (u.role == Role.rep);
+  /// The Windows admin app is for supervisors and admins (plan 5). The phone app takes every role:
+  /// reps get the rep tabs, supervisors and admins the read-only manager tabs (plan 11).
+  bool _wrongApp(AppUser u) => ref.read(appModeProvider) == AppMode.admin && u.role == Role.rep;
 
   Future<void> login(String username, String password) async {
     final store = ref.read(sessionStoreProvider);
@@ -76,8 +77,7 @@ class SessionController extends AsyncNotifier<AppUser?> {
     final user = AppUser.fromJson(json);
     if (_wrongApp(user)) {
       await api.logout('${res['refresh_token']}');
-      final code = user.role == Role.rep ? 'rep_not_allowed' : 'staff_not_allowed';
-      throw ApiException(code, code, status: 403);
+      throw ApiException('rep_not_allowed', 'rep_not_allowed', status: 403);
     }
     await store.saveTokens('${res['access_token']}', '${res['refresh_token']}');
     if (ref.read(appModeProvider) == AppMode.rep) await store.saveUser(jsonEncode(json));

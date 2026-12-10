@@ -17,6 +17,7 @@ import '../features/admin/targets/targets_screen.dart';
 import '../features/admin/tasks/tasks_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/splash_screen.dart';
+import '../features/manager/manager_routes.dart';
 import '../features/rep/login_screen.dart';
 import '../features/rep/rep_routes.dart';
 import 'app_mode.dart';
@@ -64,13 +65,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (session.isLoading) return loc == Routes.splash ? null : Routes.splash;
       final signedIn = session.value != null;
       if (!signedIn) return loc == Routes.login ? null : Routes.login;
+      if (rep) {
+        final to = phoneRoleRedirect(session.value!.role, loc);
+        if (to != null) return to;
+      }
       if (loc == Routes.login || loc == Routes.splash) return ref.read(launchRouteProvider);
       return null;
     },
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => rep ? const RepLoginScreen() : const LoginScreen()),
-      if (rep) ...repRoutes(root) else ShellRoute(
+      if (rep) ...[...repRoutes(root), ...managerRoutes(root)] else ShellRoute(
         builder: (context, state, child) => AdminShell(location: state.matchedLocation, child: child),
         routes: [
           GoRoute(path: Routes.dashboard, pageBuilder: (_, s) => _page(const DashboardScreen(), s)),

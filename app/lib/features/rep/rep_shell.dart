@@ -30,7 +30,21 @@ class RepShell extends ConsumerWidget {
     return Scaffold(
       backgroundColor: BrandTokens.ink,
       body: SafeArea(bottom: false, child: child),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: RepTabBar(items: items, index: index, onSelect: (i) => context.go(tabs[i])),
+    );
+  }
+}
+
+/// The phone's bottom navigation (rep and manager tabs); items are (selected icon, icon, label).
+class RepTabBar extends StatelessWidget {
+  const RepTabBar({super.key, required this.items, required this.index, required this.onSelect});
+
+  final List<(IconData, IconData, String)> items;
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) => Container(
         decoration: const BoxDecoration(
           color: BrandTokens.ink2,
           border: Border(top: BorderSide(color: BrandTokens.line, width: RepTokens.border)),
@@ -45,7 +59,7 @@ class RepShell extends ConsumerWidget {
                 button: true,
                 label: items[i].$3,
                 child: GestureDetector(
-                  onTap: () => context.go(tabs[i]),
+                  onTap: () => onSelect(i),
                   child: AnimatedContainer(
                     duration: RepTokens.motion,
                     padding: const EdgeInsets.symmetric(vertical: RepTokens.xs),
@@ -63,9 +77,7 @@ class RepShell extends ConsumerWidget {
             ),
           ],
         ]),
-      ),
-    );
-  }
+      );
 }
 
 /// Scrollable page body with the design's 16px margins and room under the content.

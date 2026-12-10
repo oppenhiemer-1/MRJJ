@@ -96,3 +96,15 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - "Not visited in N days" and "visited in the last N days" take N from the server's `stale_store_days` (live from the synced settings, 30 until the first pull); see DECISIONS.
 - Rows already showed days since the last visit ("last visit: N days ago" / "not visited yet").
 - Tests: `test/rep_store_filters_test.dart` (every filter alone and combined, search by address and phone, the server setting moving the cut-off, the query plan using the `store_id` indexes, and the pickers on the screen). 32 app tests pass; analyze is clean.
+
+## Manager view on the phone (2026-12-10)
+- Plan 11 is in: supervisors and admins signing in on the phone get four read-only tabs, Stores, Map, Reps and Summary (`app/lib/features/manager/`). Reps keep the rep app; the Windows app still refuses reps. The router's phone redirect (`phoneRoleRedirect`) keeps each role in its own tabs.
+- Stores: search (debounced), the rep app's chips (all, approved, pending, rejected, benchmark) and pickers (size, category, not visited in N days), 50-row server pages loaded as the list scrolls, count of matching stores. Detail: photo, chips, rating, territory, responsible rep, review note, notes, contacts with call, last visit and history, directions. No edit or check-in.
+- Map: server-clustered store pins for the viewport, live rep markers (green on shift, red signal lost, grey off shift), opens on the team's positions or on the rep picked in Reps; store and rep sheets.
+- Reps: the team from `/reps/live`, signal lost first, with territory, last seen, battery, visits and stores today; search.
+- Summary: new stores, visits, active reps and pending approvals with change against the previous period; reps on shift / signal lost now; top reps; sign out.
+- Online-only with a clear offline state (see DECISIONS). No server changes were needed.
+- The rep bottom bar became `RepTabBar` and is shared by both shells; new manager widgets are in the gallery.
+- Checked against the dev server (supervisor1, rendered at 390x844): every tab loads real data. Note: in the demo seed each supervisor's reps cover all 10 territories, so every supervisor sees all 50,000 stores; team scoping shows in the Reps tab (10 reps each).
+- Tests: `test/manager_view_test.dart` (role redirects, phone sign-in for supervisors, Windows still refusing reps, paging and filter restart, failed next page, rep ordering, and one widget test per tab including offline states). 46 app tests pass; analyze is clean.
+- Not done: running it on the Android emulator, which needs an APK from GitHub Actions (this branch is not pushed).
