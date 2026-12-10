@@ -29,9 +29,11 @@ jobs:
 
       - name: PostgreSQL with PostGIS
         run: |
-          brew install postgis
-          PGV=$(brew deps postgis | grep -m1 '^postgresql@')
-          PGBIN="$(brew --prefix "$PGV")/bin"
+          # conda-forge, not Homebrew: Homebrew's postgis needs an arm64-only openjdk on Intel Macs.
+          case "$(uname -m)" in arm64) PLAT=osx-arm64 ;; *) PLAT=osx-64 ;; esac
+          curl -fsSL "https://micro.mamba.pm/api/micromamba/$PLAT/latest" | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/pg" -c conda-forge postgresql=16 postgis
+          PGBIN="$RUNNER_TEMP/pg/bin"
           DATA="$RUNNER_TEMP/pgdata"
           "$PGBIN/initdb" -D "$DATA" -U "$(whoami)" --auth=trust -E UTF8 --locale=C >/dev/null
           "$PGBIN/pg_ctl" -D "$DATA" -l "$RUNNER_TEMP/postgres.log" -o "-p 5432" start

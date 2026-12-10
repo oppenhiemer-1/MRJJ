@@ -117,3 +117,5 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - The phone keeps the store's `review_note` (local schema 3) and shows it on rejected stores, with a "Rejected" list filter.
 - Release builds hide the component gallery button; the route stays for design/capture.ps1.
 - The client's reps use iPhone only (as the plan says); Android will not be used. The APK still builds on push but is no longer maintained or tested; the iOS build check now runs on every app push.
+- iOS CI runs on macos-26-intel: macos-latest (arm64) jobs were left unassigned for capacity on 2026-12-10.
+- iPhone releases are built, signed and uploaded to TestFlight by GitHub Actions (ios-release.yml) with an App Store Connect API key, so no Mac is needed; reps get the app by TestFlight first, then as an Unlisted App Store app.

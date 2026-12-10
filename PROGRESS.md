@@ -187,3 +187,9 @@ Gaps found while writing the user guide, fixed:
 - Tests: visit draft and auto-close (repository), the disclosure's battery step (3 widget tests), disabled-account login (server).
 - Sync triggers stop at sign-out (they kept firing and threw reading the missing rep); regression test in sync_controller_test. Android's tracking notification gets a proper status-bar icon.
 - Client decision: iPhone only. iOS build check runs on every push to main that touches the app.
+
+## iPhone release prep (2026-12-10)
+- iPhone simulator tour (ios-simulator.yml + integration_test/iphone_tour_test.dart): real app against a seeded local server, full-screen screenshots as an artifact.
+- ios-release.yml: tag ios-v* → archive, sign (automatic, API key) and upload to App Store Connect; build number = commit count.
+- docs/app-store-ar.md: Apple account to TestFlight steps, store listing, App Privacy answers, review notes, distribution.
+- User guide: iPhone install (TestFlight / App Store), iPhone location permission steps and background tips; Android kept as an unused fallback.

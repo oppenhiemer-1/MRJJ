@@ -1,0 +1,104 @@
+# Builds the signed iPhone app on GitHub's Mac and uploads it to App Store Connect, where it
+# appears in TestFlight. No Mac of our own: Xcode signs with an App Store Connect API key.
+#
+# One-time setup by the Apple account owner (docs/app-store-ar.md walks through it):
+#   1. App Store Connect → Apps → "+" → New App, bundle ID iq.mrj.mobile.
+#   2. Users and Access → Integrations → Team Keys → "+", access "Admin" (Xcode creates the
+#      distribution certificate itself). Download the .p8 once.
+#   3. GitHub → Settings → Secrets and variables → Actions → New repository secret:
+#        APPLE_TEAM_ID   the 10-character Team ID (developer.apple.com → Membership details)
+#        ASC_KEY_ID      the key's ID
+#        ASC_ISSUER_ID   the Issuer ID shown above the keys
+#        ASC_KEY_P8      the whole text of the .p8 file
+#
+# Release: push a tag such as ios-v1.0.0 (or run by hand). The build number is the commit count,
+# so every upload from a newer commit is accepted.
+name: iOS release (TestFlight)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['ios-v*']
+
+env:
+  PROD_SERVER: https://164-90-163-39.sslip.io
+
+jobs:
+  release:
+    # arm64 macOS jobs went unassigned for capacity on 2026-12-10; Intel runners have Xcode 26 too.
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the build number counts commits
+
+      - name: Check the secrets
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=0
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!v}" ]; then echo "::error::Repository secret $v is not set (see the top of this file)."; missing=1; fi
+          done
+          exit $missing
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: Analyze and test
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter analyze
+          flutter test
+
+      - name: Configure the build
+        working-directory: app
+        run: |
+          xcodebuild -version
+          BUILD=$(git rev-list --count HEAD)
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          flutter build ios --release --config-only --build-number="$BUILD" --dart-define=API_BASE="$PROD_SERVER"
+
+      - name: Archive, sign and upload
+        working-directory: app/ios
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          ARCHIVE="$RUNNER_TEMP/MRJ.xcarchive"
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -n 40
+          test -d "$ARCHIVE" || { echo "::error::Archive failed"; exit 1; }
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" "${AUTH[@]}"
+          rm -f "$KEY"
+          echo "Uploaded build $BUILD. It shows in App Store Connect → TestFlight after Apple processes it (5-30 min)."
