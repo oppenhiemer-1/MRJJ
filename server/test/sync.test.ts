@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api, PASSWORD, setup, token, world, type TestCtx } from './helpers.js';
 
@@ -157,7 +158,7 @@ describe('sync', () => {
 });
 
 describe('photo upload', () => {
-  it('stores the binary for a synced photo row and records its key', async () => {
+  it('stores the binary for a synced photo row, records its key and serves it full and as a thumbnail', async () => {
     const repA = api(ctx.app, await token(ctx.app, 'repa'));
     const storeId = crypto.randomUUID();
     const photoId = crypto.randomUUID();
@@ -166,7 +167,7 @@ describe('photo upload', () => {
       { op_id: crypto.randomUUID(), table: 'stores', row_id: storeId, action: 'upsert', fields: storeFields('Photo store', w.t1, 3), client_updated_at: at },
       { op_id: crypto.randomUUID(), table: 'photos', row_id: photoId, action: 'upsert', fields: { store_id: storeId, kind: 'storefront', taken_at: at }, client_updated_at: at },
     ] });
-    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 0xff, 0xd9]);
+    const jpeg = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: '#808080' } }).jpeg({ quality: 75 }).toBuffer();
     const boundary = '----mrj';
     const payload = Buffer.concat([
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`),
@@ -180,6 +181,18 @@ describe('photo upload', () => {
     const row = await ctx.db.selectFrom('photos').select(['storage_key', 'bytes']).where('id', '=', photoId).executeTakeFirstOrThrow();
     expect(row.storage_key).toBe(`photos/${photoId}.jpg`);
     expect(row.bytes).toBe(jpeg.length);
+
+    const get = (query: string) => ctx.app.inject({ method: 'GET', url: `/api/v1/photos/${photoId}${query}`, headers: { authorization: `Bearer ${t}` } });
+    const full = await get('');
+    expect(full.statusCode).toBe(200);
+    expect(full.rawPayload.equals(jpeg)).toBe(true);
+    for (let i = 0; i < 2; i++) { // the first request makes the thumbnail, the second serves the kept copy
+      const thumb = await get('?size=thumb');
+      expect(thumb.statusCode).toBe(200);
+      const meta = await sharp(thumb.rawPayload).metadata();
+      expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 400, 300]);
+    }
+    expect((await get('?size=huge')).statusCode).toBe(400);
 
     const repB = await token(ctx.app, 'repb');
     const other = await ctx.app.inject({ method: 'POST', url: `/api/v1/photos/${photoId}/upload`, headers: { authorization: `Bearer ${repB}`, 'content-type': `multipart/form-data; boundary=${boundary}` }, payload });

@@ -151,3 +151,16 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
   - The load test showed that behind Caddy every rep would share one sign-in and refresh rate-limit bucket. Fastify now also trusts private proxy addresses, and `LOGIN_RATE_LIMIT` is passed through docker-compose.
 - README rewritten: phone builds (APK via GitHub Actions with the `server` input, TestFlight), the MSIX with `-ApiBase` (`--dart-define=API_BASE`), the deploy steps with a `.env` table, icons, the app lock, the privacy URL App Store Connect needs, and the load test.
 - Checks: `flutter analyze` clean, 46 app tests pass, server `npm run typecheck` clean, 55 server tests pass. Not verified: the Android and iOS builds (no Android SDK on this PC; CI builds on push to main), and the biometric prompt on a real phone.
+
+## Production deploy and backend completion (2026-12-10)
+- Production is live on a DigitalOcean droplet: https://164-90-163-39.sslip.io (API under `/api/v1`, health at `/health`). Five services are healthy: PostgreSQL/PostGIS, the API, RustFS storage, Caddy (Let's Encrypt certificate) and the nightly backup. Admin sign-in works. A nightly backup ran and was restored into a scratch database (restore drill passed). Droplet weekly backups are on. The host has ufw (22, 80, 443), SSH keys only, unattended upgrades and 2 GB swap. The database has the schema, the admin, default settings and lookups, and no business data yet (territories, reps and stores come from the client).
+- The release-prep merge (5dc7bec) was deployed; migration 003 applied. MSIX built with `-ApiBase https://164-90-163-39.sslip.io`. Android build #12 on GitHub Actions with the same `server` input succeeded.
+- Fixed: photos never loaded in production. `GET /photos/:id` redirected to a presigned URL on the internal storage host. It now streams the file.
+- Thumbnails (plan 8): `GET /photos/:id?size=thumb` (see DECISIONS). The admin detail panel's tiles use them; opening a tile loads the full photo.
+- First sync sped up. Migration `004_sync_seq_indexes.sql` adds the missing `server_seq` indexes (store_contacts, photos, tasks, targets). Pull now finds the page's last seq from those indexes before building any JSON, so it builds JSON only for the rows it returns (was up to 501 per table, 9 tables). Same pages and rows as before:
+  - One rep's first sync on the seeded database (21,031 rows, 43 pages): 17.2 s → 3.3 s, page p50 398 → 71 ms.
+  - 50 reps signing in at once (load test, ramp 0): first sync 230 s → 44 s each, page p50 5.9 s → 1.0 s, 0 errors.
+- Public privacy policy page at `/privacy` (Arabic, `?lang=en` for English), the same text as the app.
+- Caddy serves `/downloads/` from the host for installers.
+- Checks: server typecheck clean, 65 server tests pass; `flutter analyze` clean.
+- Not done: the phone has no version check (plan 14 says the same check runs on iOS). `app_versions` has rows for `windows` and `ios` only, not `android`.
