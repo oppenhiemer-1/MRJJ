@@ -36,6 +36,8 @@ class RepProfileScreen extends ConsumerWidget {
     final l = context.l;
     final data = ref.watch(repProfileProvider(repId));
     final user = data.value?.user;
+    // Editing users is admin-only on the server; supervisors get no menu rather than refusals.
+    final isAdmin = ref.watch(sessionProvider).value?.role == Role.admin;
     return Padding(
       padding: const EdgeInsets.fromLTRB(BrandTokens.pagePadH, BrandTokens.pagePadTop, BrandTokens.pagePadH, BrandTokens.pagePadBottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -46,7 +48,7 @@ class RepProfileScreen extends ConsumerWidget {
             // Figma 3:17: primary action nearest the title, then the map link.
             BrandButton(label: l.assignTask, onPressed: () => context.go('${Routes.tasks}?new_for=$repId')),
             BrandButton.secondary(label: l.viewOnMap, onPressed: () => context.go('${Routes.map}?rep=$repId')),
-            if (user != null)
+            if (user != null && isAdmin)
               PopupMenuButton<String>(
                 tooltip: '',
                 itemBuilder: (_) => userActionItems(context, user),

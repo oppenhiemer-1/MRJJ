@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { Database } from '../../db/index.js';
-import { forbidden, unauthorized } from '../../lib/errors.js';
+import { AppError, forbidden, unauthorized } from '../../lib/errors.js';
 import { ACCESS_TTL_SECONDS, REFRESH_TTL_DAYS, hashToken, newRefreshToken, signAccess } from '../../lib/jwt.js';
 import { verifyPassword } from '../../lib/password.js';
 import type { Role } from '../../lib/actor.js';
@@ -52,7 +52,8 @@ export async function authRoutes(app: FastifyInstance) {
         .where('username', '=', body.username)
         .executeTakeFirst();
       if (!user || !(await verifyPassword(user.password_hash, body.password))) throw unauthorized('Wrong username or password');
-      if (!user.is_active) throw unauthorized('Account disabled');
+      // Its own code, so the app can say the account is disabled rather than "wrong password".
+      if (!user.is_active) throw new AppError(403, 'account_disabled', 'Account disabled');
       if (user.role === 'rep') {
         if (user.bound_device_id && user.bound_device_id !== body.device_id) {
           throw forbidden('This account is bound to another device');

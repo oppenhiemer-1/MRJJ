@@ -173,3 +173,15 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - DigitalOcean alerts set up (see DECISIONS).
 - `docs/user-guide-ar.md`: Arabic user guide for reps, supervisors and the admin (install, sign-in, every rep screen, battery settings by phone brand, admin screens, settings limits, releasing versions, common problems, privacy). Written from the ARB strings and the code.
 - Android pushes to main now build for the production server, so the APK in `/downloads` needs no server setup on the phone.
+
+## Field fixes before delivery (2026-12-10)
+Gaps found while writing the user guide, fixed:
+- Visit draft: leaving the visit screen (or the app being killed) no longer loses the report and cooperation score.
+- Phone weekly targets count from Saturday, like the server and the Windows dashboard.
+- Battery exemption and notification permission are requested (native `mrj/device` methods), as a disclosure step and at shift start.
+- Reps see why a store was rejected and can filter rejected stores.
+- "Account disabled" at sign-in instead of "session expired".
+- Supervisors no longer see user actions the server refuses.
+- Top search says "Search stores"; the gallery button is debug-only.
+- The phone server window no longer mentions trycloudflare, and the host shows left-to-right.
+- Tests: visit draft and auto-close (repository), the disclosure's battery step (3 widget tests), disabled-account login (server).

@@ -107,6 +107,8 @@ class _RepStoresScreenState extends ConsumerState<RepStoresScreen> {
               const SizedBox(width: RepTokens.sm),
               chip(l.statusPending, f.status == 'pending', () => q.toggleStatus('pending')),
               const SizedBox(width: RepTokens.sm),
+              chip(l.statusRejected, f.status == 'rejected', () => q.toggleStatus('rejected')),
+              const SizedBox(width: RepTokens.sm),
               chip(l.repBenchmark, f.benchmark, q.toggleBenchmark),
             ]),
           ),

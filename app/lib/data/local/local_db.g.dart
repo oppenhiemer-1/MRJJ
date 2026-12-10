@@ -174,6 +174,17 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, LocalStore> {
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _reviewNoteMeta = const VerificationMeta(
+    'reviewNote',
+  );
+  @override
+  late final GeneratedColumn<String> reviewNote = GeneratedColumn<String>(
+    'review_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _ownerRepIdMeta = const VerificationMeta(
     'ownerRepId',
   );
@@ -235,6 +246,7 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, LocalStore> {
     businessRating,
     notes,
     status,
+    reviewNote,
     ownerRepId,
     createdAt,
     updatedAt,
@@ -374,6 +386,12 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, LocalStore> {
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
+    if (data.containsKey('review_note')) {
+      context.handle(
+        _reviewNoteMeta,
+        reviewNote.isAcceptableOrUnknown(data['review_note']!, _reviewNoteMeta),
+      );
+    }
     if (data.containsKey('owner_rep_id')) {
       context.handle(
         _ownerRepIdMeta,
@@ -474,6 +492,10 @@ class $StoresTable extends Stores with TableInfo<$StoresTable, LocalStore> {
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      reviewNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_note'],
+      ),
       ownerRepId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}owner_rep_id'],
@@ -515,6 +537,9 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
   final int? businessRating;
   final String? notes;
   final String status;
+
+  /// Why the store was rejected, written by the reviewer (server stores.review_note).
+  final String? reviewNote;
   final String? ownerRepId;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -535,6 +560,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
     this.businessRating,
     this.notes,
     required this.status,
+    this.reviewNote,
     this.ownerRepId,
     required this.createdAt,
     required this.updatedAt,
@@ -568,6 +594,9 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
       map['notes'] = Variable<String>(notes);
     }
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || reviewNote != null) {
+      map['review_note'] = Variable<String>(reviewNote);
+    }
     if (!nullToAbsent || ownerRepId != null) {
       map['owner_rep_id'] = Variable<String>(ownerRepId);
     }
@@ -604,6 +633,9 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
           ? const Value.absent()
           : Value(notes),
       status: Value(status),
+      reviewNote: reviewNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewNote),
       ownerRepId: ownerRepId == null && nullToAbsent
           ? const Value.absent()
           : Value(ownerRepId),
@@ -638,6 +670,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
       businessRating: serializer.fromJson<int?>(json['businessRating']),
       notes: serializer.fromJson<String?>(json['notes']),
       status: serializer.fromJson<String>(json['status']),
+      reviewNote: serializer.fromJson<String?>(json['reviewNote']),
       ownerRepId: serializer.fromJson<String?>(json['ownerRepId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -665,6 +698,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
       'businessRating': serializer.toJson<int?>(businessRating),
       'notes': serializer.toJson<String?>(notes),
       'status': serializer.toJson<String>(status),
+      'reviewNote': serializer.toJson<String?>(reviewNote),
       'ownerRepId': serializer.toJson<String?>(ownerRepId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -688,6 +722,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
     Value<int?> businessRating = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     String? status,
+    Value<String?> reviewNote = const Value.absent(),
     Value<String?> ownerRepId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -711,6 +746,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
         : this.businessRating,
     notes: notes.present ? notes.value : this.notes,
     status: status ?? this.status,
+    reviewNote: reviewNote.present ? reviewNote.value : this.reviewNote,
     ownerRepId: ownerRepId.present ? ownerRepId.value : this.ownerRepId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -747,6 +783,9 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
           : this.businessRating,
       notes: data.notes.present ? data.notes.value : this.notes,
       status: data.status.present ? data.status.value : this.status,
+      reviewNote: data.reviewNote.present
+          ? data.reviewNote.value
+          : this.reviewNote,
       ownerRepId: data.ownerRepId.present
           ? data.ownerRepId.value
           : this.ownerRepId,
@@ -774,6 +813,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
           ..write('businessRating: $businessRating, ')
           ..write('notes: $notes, ')
           ..write('status: $status, ')
+          ..write('reviewNote: $reviewNote, ')
           ..write('ownerRepId: $ownerRepId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -799,6 +839,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
     businessRating,
     notes,
     status,
+    reviewNote,
     ownerRepId,
     createdAt,
     updatedAt,
@@ -823,6 +864,7 @@ class LocalStore extends DataClass implements Insertable<LocalStore> {
           other.businessRating == this.businessRating &&
           other.notes == this.notes &&
           other.status == this.status &&
+          other.reviewNote == this.reviewNote &&
           other.ownerRepId == this.ownerRepId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -845,6 +887,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
   final Value<int?> businessRating;
   final Value<String?> notes;
   final Value<String> status;
+  final Value<String?> reviewNote;
   final Value<String?> ownerRepId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -866,6 +909,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
     this.businessRating = const Value.absent(),
     this.notes = const Value.absent(),
     this.status = const Value.absent(),
+    this.reviewNote = const Value.absent(),
     this.ownerRepId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -888,6 +932,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
     this.businessRating = const Value.absent(),
     this.notes = const Value.absent(),
     this.status = const Value.absent(),
+    this.reviewNote = const Value.absent(),
     this.ownerRepId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -918,6 +963,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
     Expression<int>? businessRating,
     Expression<String>? notes,
     Expression<String>? status,
+    Expression<String>? reviewNote,
     Expression<String>? ownerRepId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -941,6 +987,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
       if (businessRating != null) 'business_rating': businessRating,
       if (notes != null) 'notes': notes,
       if (status != null) 'status': status,
+      if (reviewNote != null) 'review_note': reviewNote,
       if (ownerRepId != null) 'owner_rep_id': ownerRepId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -965,6 +1012,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
     Value<int?>? businessRating,
     Value<String?>? notes,
     Value<String>? status,
+    Value<String?>? reviewNote,
     Value<String?>? ownerRepId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -988,6 +1036,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
       businessRating: businessRating ?? this.businessRating,
       notes: notes ?? this.notes,
       status: status ?? this.status,
+      reviewNote: reviewNote ?? this.reviewNote,
       ownerRepId: ownerRepId ?? this.ownerRepId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1046,6 +1095,9 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (reviewNote.present) {
+      map['review_note'] = Variable<String>(reviewNote.value);
+    }
     if (ownerRepId.present) {
       map['owner_rep_id'] = Variable<String>(ownerRepId.value);
     }
@@ -1082,6 +1134,7 @@ class StoresCompanion extends UpdateCompanion<LocalStore> {
           ..write('businessRating: $businessRating, ')
           ..write('notes: $notes, ')
           ..write('status: $status, ')
+          ..write('reviewNote: $reviewNote, ')
           ..write('ownerRepId: $ownerRepId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -7523,6 +7576,7 @@ typedef $$StoresTableCreateCompanionBuilder = StoresCompanion Function({
   Value<int?> businessRating,
   Value<String?> notes,
   Value<String> status,
+  Value<String?> reviewNote,
   Value<String?> ownerRepId,
   required DateTime createdAt,
   required DateTime updatedAt,
@@ -7545,6 +7599,7 @@ typedef $$StoresTableUpdateCompanionBuilder = StoresCompanion Function({
   Value<int?> businessRating,
   Value<String?> notes,
   Value<String> status,
+  Value<String?> reviewNote,
   Value<String?> ownerRepId,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -7632,6 +7687,11 @@ class $$StoresTableFilterComposer extends Composer<_$LocalDb, $StoresTable> {
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7739,6 +7799,11 @@ class $$StoresTableOrderingComposer extends Composer<_$LocalDb, $StoresTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get ownerRepId => $composableBuilder(
     column: $table.ownerRepId,
     builder: (column) => ColumnOrderings(column),
@@ -7828,6 +7893,11 @@ class $$StoresTableAnnotationComposer
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
+  GeneratedColumn<String> get reviewNote => $composableBuilder(
+    column: $table.reviewNote,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get ownerRepId => $composableBuilder(
     column: $table.ownerRepId,
     builder: (column) => column,
@@ -7886,6 +7956,7 @@ class $$StoresTableTableManager
                 Value<int?> businessRating = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
                 Value<String?> ownerRepId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -7907,6 +7978,7 @@ class $$StoresTableTableManager
                 businessRating: businessRating,
                 notes: notes,
                 status: status,
+                reviewNote: reviewNote,
                 ownerRepId: ownerRepId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -7930,6 +8002,7 @@ class $$StoresTableTableManager
                 Value<int?> businessRating = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String?> reviewNote = const Value.absent(),
                 Value<String?> ownerRepId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -7951,6 +8024,7 @@ class $$StoresTableTableManager
                 businessRating: businessRating,
                 notes: notes,
                 status: status,
+                reviewNote: reviewNote,
                 ownerRepId: ownerRepId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

@@ -41,6 +41,18 @@ class TrackingSource {
 
   Future<int?> battery() => _call<int>('battery');
 
+  /// Android 13+: lets the "shift is on" notification show. Waits for the prompt (not forever: the
+  /// answer is lost if Android recreates the screen meanwhile).
+  Future<void> requestNotifications() async {
+    await _call<void>('requestNotifications').timeout(const Duration(seconds: 45), onTimeout: () => null);
+  }
+
+  /// Whether the phone leaves the app out of battery optimisation; true where there is no such thing.
+  Future<bool> batteryExempt() async => await _call<bool>('batteryExempt') ?? true;
+
+  /// Opens Android's "let the app always run in the background?" prompt. Does not wait for it.
+  Future<void> requestBatteryExempt() => _call<void>('requestBatteryExempt');
+
   /// iOS: significant-location-change monitoring relaunches the app if the system ends it mid-shift.
   Future<void> significantChanges(bool on) => _call<void>('significantChanges', on);
 

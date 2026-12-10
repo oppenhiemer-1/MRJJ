@@ -23,6 +23,8 @@ class Stores extends Table {
   IntColumn get businessRating => integer().named('business_rating').nullable()();
   TextColumn get notes => text().nullable()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
+  /// Why the store was rejected, written by the reviewer (server stores.review_note).
+  TextColumn get reviewNote => text().named('review_note').nullable()();
   TextColumn get ownerRepId => text().named('owner_rep_id').nullable()();
   DateTimeColumn get createdAt => dateTime().named('created_at')();
   DateTimeColumn get updatedAt => dateTime().named('updated_at')();
@@ -238,7 +240,7 @@ class LocalDb extends _$LocalDb {
   LocalDb([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'mrj'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -248,6 +250,7 @@ class LocalDb extends _$LocalDb {
             await m.createTable(locationPoints);
             await m.createTable(trackingEvents);
           }
+          if (from < 3) await m.addColumn(stores, stores.reviewNote);
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

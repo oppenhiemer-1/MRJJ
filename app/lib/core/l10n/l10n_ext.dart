@@ -48,6 +48,7 @@ extension L10nX on BuildContext {
       'network' => l.errNetwork,
       'unauthorized' when e.message.contains('Wrong') => l.errWrongCredentials,
       'unauthorized' => l.errUnauthorized,
+      'account_disabled' => l.errAccountDisabled,
       'forbidden' when e.message.contains('device') => l.errDeviceBound,
       'forbidden' => l.errForbidden,
       'rep_not_allowed' => l.errRepNotAllowed,
