@@ -1,6 +1,6 @@
 # Builds the signed Android APK for testers on GitHub's servers (no Android tools needed locally).
-# Runs on every push to main that touches the app, or by hand from the Actions tab with an optional
-# server address. The APK is attached to the run as the "MRJ-android" artifact. Steps: docs/test-release.md
+# Runs on every push to main that touches the app (built for PROD_SERVER), or by hand from the Actions tab
+# with another server address. The APK is attached to the run as the "MRJ-android" artifact. Steps: docs/test-release.md
 name: Android APK
 
 on:
@@ -10,9 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       server:
-        description: Server address the app starts with (testers can still change it on the sign-in screen)
+        description: Server address the app starts with (empty = production; testers can still change it on the sign-in screen)
         required: false
         default: ''
+
+env:
+  # The production server: the address the app starts with unless a hand run types another one.
+  PROD_SERVER: https://164-90-163-39.sslip.io
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -66,7 +70,7 @@ jobs:
       - name: Build APK
         working-directory: app
         env:
-          SERVER: ${{ inputs.server }}
+          SERVER: ${{ inputs.server || env.PROD_SERVER }}
         run: |
           BUILD=$(git rev-list --count HEAD)
           VERSION=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)

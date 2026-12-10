@@ -101,8 +101,12 @@ docker compose up -d --build
 **قبل أي إصدار:** ارفع رقم النسخة في `app/pubspec.yaml` (مثلاً من `1.0.0+1` إلى `1.0.1+1`). فحص التحديث في التطبيقات يقارن هذا الرقم.
 
 **أندرويد:**
-1. في GitHub افتح Actions ثم **Android APK**، واضغط **Run workflow**، واكتب عنوان الخادم `https://164-90-163-39.sslip.io`.
+1. كل رفع إلى `main` يغيّر مجلد `app` يبني التطبيق تلقائياً في GitHub Actions (**Android APK**) بعنوان الخادم الحقيقي. العنوان مكتوب مرة واحدة في `PROD_SERVER` أعلى ملف `.github/workflows/android-apk.yml`، فغيّره هناك إذا تغيّر النطاق. ويمكن البناء يدوياً من **Run workflow**.
 2. بعد انتهاء البناء نزّل **MRJ-android**، وبداخله ملف APK. سمّه `MRJ.apk` وضعه في `/opt/mrj/downloads/` على الخادم.
+
+أو على جهاز فيه Flutter وAndroid SDK وJDK 21 ومفتاح التوقيع: أنشئ الملف `app/android/key.properties`، وهو غير مرفوع إلى git. فيه أربعة أسطر: `storeFile` (مسار ملف المفتاح)، و`storePassword` و`keyPassword` (كلمة مروره)، و`keyAlias=mrj`. ثم داخل مجلد `app`:
+`flutter build apk --release --dart-define=API_BASE=https://164-90-163-39.sslip.io --target-platform android-arm,android-arm64`
+والناتج في `app/build/app/outputs/flutter-apk/app-release.apk`.
 
 **ويندوز:**
 1. على جهاز فيه Flutter: `powershell -ExecutionPolicy Bypass -File app\tool\build_msix.ps1 -ApiBase https://164-90-163-39.sslip.io`

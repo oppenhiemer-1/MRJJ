@@ -171,3 +171,5 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - `docs/handover-ar.md`: Arabic handover for whoever runs the system. It covers the server, where every key and account lives (no secrets), backup and restore, alerts, redeploying, releasing app versions, costs and known limits.
 - The backup service now has the AWS variables, so the README restore commands work as written (before, `aws` failed without credentials).
 - DigitalOcean alerts set up (see DECISIONS).
+- `docs/user-guide-ar.md`: Arabic user guide for reps, supervisors and the admin (install, sign-in, every rep screen, battery settings by phone brand, admin screens, settings limits, releasing versions, common problems, privacy). Written from the ARB strings and the code.
+- Android pushes to main now build for the production server, so the APK in `/downloads` needs no server setup on the phone.
