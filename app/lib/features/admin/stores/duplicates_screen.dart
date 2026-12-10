@@ -260,7 +260,7 @@ class _CompareState extends ConsumerState<_Compare> {
                   const SizedBox(width: BrandTokens.s8),
                   Flexible(
                     child: Text(
-                      '${l.contacts}: ${context.n(d.contacts.length)} · ${l.visitHistory}: ${context.n(d.visits.length)} · ${l.photos}: ${context.n(d.photos.length)}',
+                      '${l.contacts}: ${context.n(d.contacts.length)} • ${l.visitHistory}: ${context.n(d.visits.length)} • ${l.photos}: ${context.n(d.photos.length)}',
                       style: BrandText.micro(),
                       overflow: TextOverflow.ellipsis,
                     ),

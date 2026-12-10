@@ -335,7 +335,7 @@ class _TaskCard extends StatelessWidget {
     final l = context.l;
     final t = task;
     final pc = priorityColor(t.priority);
-    final location = [t.territoryName, t.storeName].whereType<String>().join(' · ');
+    final location = [t.territoryName, t.storeName].whereType<String>().join(' • ');
     return PopupMenuButton<String>(
       tooltip: '',
       itemBuilder: (_) => menu,
@@ -358,7 +358,7 @@ class _TaskCard extends StatelessWidget {
           ),
           const SizedBox(height: BrandTokens.s6),
           Text(
-            '${t.overdue ? l.overdue : context.statusLabel(t.status)}  ·  ${context.taskTypeLabel(t.type)}',
+            '${t.overdue ? l.overdue : context.statusLabel(t.status)}  •  ${context.taskTypeLabel(t.type)}',
             style: BrandText.micro(t.overdue ? BrandTokens.danger : BrandTokens.mute),
           ),
         ]),

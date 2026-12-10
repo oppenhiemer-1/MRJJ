@@ -22,7 +22,7 @@ extension L10nX on BuildContext {
   String date(DateTime d) => DateFormat.yMMMd(isAr ? 'ar_EG' : 'en').format(d.toLocal());
   String dateShort(DateTime d) => DateFormat('d MMM', isAr ? 'ar_EG' : 'en').format(d.toLocal());
   String time(DateTime d) => DateFormat.jm(isAr ? 'ar_EG' : 'en').format(d.toLocal());
-  String dateTime(DateTime d) => '${date(d)} · ${time(d)}';
+  String dateTime(DateTime d) => '${date(d)} • ${time(d)}';
   String weekday(DateTime d) => DateFormat.EEEE(isAr ? 'ar' : 'en').format(d);
   String weekdayShort(DateTime d) => DateFormat.E(isAr ? 'ar' : 'en').format(d);
   String get localeTag => _loc;

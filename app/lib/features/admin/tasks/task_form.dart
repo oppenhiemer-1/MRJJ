@@ -173,7 +173,7 @@ class _NewTaskModalState extends ConsumerState<NewTaskModal> {
             LabeledField(
               label: l.fieldLinkedStore,
               child: fieldBox(
-                _store == null ? l.pickStore : '${_store!.name} · ${_store!.territory(ar)}',
+                _store == null ? l.pickStore : '${_store!.name} • ${_store!.territory(ar)}',
                 color: _store == null ? BrandTokens.mute : BrandTokens.white,
                 onTap: _pickStore,
                 trailing: _store == null
@@ -305,7 +305,7 @@ class _StorePickerDialogState extends ConsumerState<StorePickerDialog> {
             ListTile(
               dense: true,
               title: Text(s.name, style: BrandText.body()),
-              subtitle: Text('${s.territory(ar)} · ${s.repName}', style: BrandText.caption()),
+              subtitle: Text('${s.territory(ar)} • ${s.repName}', style: BrandText.caption()),
               onTap: () => Navigator.pop(context, s),
             ),
       ]),

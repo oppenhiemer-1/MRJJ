@@ -258,7 +258,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         width: 25,
                         height: 25,
                         child: Tooltip(
-                          message: '${track.visits[i].storeName ?? ''} · ${context.duration(track.visits[i].duration)}',
+                          message: '${track.visits[i].storeName ?? ''} • ${context.duration(track.visits[i].duration)}',
                           child: VisitStop(number: i + 1),
                         ),
                       ),
@@ -502,7 +502,7 @@ class _Callout extends StatelessWidget {
           rep.signalLost
               ? l.signalLost
               : '${rep.recordedAt == null ? l.neverSeen : l.lastSeenAgo(context.ago(rep.recordedAt))}'
-                  '${rep.battery == null ? '' : ' · ${l.batteryPct(context.n(rep.battery!))}'}',
+                  '${rep.battery == null ? '' : ' • ${l.batteryPct(context.n(rep.battery!))}'}',
           style: BrandText.micro(rep.signalLost ? BrandTokens.danger : BrandTokens.success),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

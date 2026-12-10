@@ -133,7 +133,7 @@ class _Body extends ConsumerWidget {
               flex: 4,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(u.fullName, style: BrandText.pageTitle().copyWith(fontSize: 25, height: 40 / 25), overflow: TextOverflow.ellipsis),
-                Text('${context.roleLabel(u.role.name)}  ·  ${u.username}', style: BrandText.cell(BrandTokens.mute)),
+                Text('${context.roleLabel(u.role.name)}  •  ${u.username}', style: BrandText.cell(BrandTokens.mute)),
                 if (u.phone != null) Text(u.phone!, style: BrandText.cell(), textDirection: TextDirection.ltr),
                 Text(terrNames.isEmpty ? l.none : terrNames, style: BrandText.micro(), overflow: TextOverflow.ellipsis),
               ]),
@@ -192,7 +192,7 @@ class _Body extends ConsumerWidget {
                           width: 236,
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Row(children: [
-                              Expanded(child: Text('${context.metricLabel(t.metric)} · ${context.periodLabel(t.period)}', style: BrandText.caption())),
+                              Expanded(child: Text('${context.metricLabel(t.metric)} • ${context.periodLabel(t.period)}', style: BrandText.caption())),
                               Text(l.targetLine(context.n(t.achieved), context.n(t.targetValue)), style: BrandText.sectionTitle(BrandTokens.yellow)),
                             ]),
                             const SizedBox(height: BrandTokens.s8),
@@ -307,7 +307,7 @@ class _Tasks extends StatelessWidget {
                         const SizedBox(height: BrandTokens.s6),
                         Text(due == null ? l.noDue : l.dueOn(context.date(due)), style: BrandText.caption(color)),
                         Text(
-                          overdue ? l.overdue : '${context.taskTypeLabel(t.s('type'))} · ${l.priorityBadge(context.priorityLabel(t.s('priority')))}',
+                          overdue ? l.overdue : '${context.taskTypeLabel(t.s('type'))} • ${l.priorityBadge(context.priorityLabel(t.s('priority')))}',
                           style: BrandText.micro(color),
                         ),
                       ]),

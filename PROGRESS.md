@@ -132,3 +132,10 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - Checked against the dev server (supervisor1, rendered at 390x844): every tab loads real data. Note: in the demo seed each supervisor's reps cover all 10 territories, so every supervisor sees all 50,000 stores; team scoping shows in the Reps tab (10 reps each).
 - Tests: `test/manager_view_test.dart` (role redirects, phone sign-in for supervisors, Windows still refusing reps, paging and filter restart, failed next page, rep ordering, and one widget test per tab including offline states). 46 app tests pass; analyze is clean.
 - Not done: running it on the Android emulator, which needs an APK from GitHub Actions (this branch is not pushed).
+
+## Shifts, tracking and manager view on the emulator (2026-12-10)
+- Main after both merges (filters, shifts/tracking, manager view): server typecheck clean, 61 server tests and 61 app tests pass, analyze clean. Migration 002 (tracking) applied to the dev database on restart; local data on the phone survived the schema 1 to 2 upgrade.
+- Build 21 (GitHub run #9) on the emulator as rep30: the tracking disclosure shows before the permission prompt, "Allow all the time" opens the Android setting, the shift starts, and with the screen locked and the position moved about 1 km in ~95 m steps, 12 points reached the server and updated the rep's last location. Ending the shift closed it on the server and no point was recorded after it.
+- Same build as supervisor3: the four manager tabs load real data; the Reps tab and the rep sheet on the map show rep30's last seen, battery 100% and today's counts (5 visits, 1 store), and Summary ranks rep30 first.
+- Fixed: the "·" separator read as an Arabic zero next to Arabic digits ("٥ زيارة · ١ متجر" looked like "١٠ متجر"). All separators are now "•", which Cairo draws as a small square.
+- Seen, not changed: on the manager map a rep marker can sit on a store cluster and hide its count; OSM tiles load slowly on a slow line (grey grid until they arrive).

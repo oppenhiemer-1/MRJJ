@@ -180,7 +180,7 @@
   "viewAll": "عرض الكل ←",
   "visitsPerDay": "الزيارات اليومية",
   "completedVisitsLegend": "الزيارات المكتملة",
-  "storesSubtitle": "{total} متجر مسجل · {pending} بانتظار موافقتك",
+  "storesSubtitle": "{total} متجر مسجل • {pending} بانتظار موافقتك",
   "@storesSubtitle": {
     "placeholders": {
       "total": {
@@ -278,7 +278,7 @@
       }
     }
   },
-  "repLine": "المندوب: {name}  ·  {last}",
+  "repLine": "المندوب: {name}  •  {last}",
   "@repLine": {
     "placeholders": {
       "name": {
@@ -300,7 +300,7 @@
   },
   "visitHistory": "سجل الزيارات",
   "noVisits": "لا توجد زيارات بعد",
-  "visitLine": "{rep} · {duration} · تعاون {coop}/5",
+  "visitLine": "{rep} • {duration} • تعاون {coop}/5",
   "@visitLine": {
     "placeholders": {
       "rep": {
@@ -320,7 +320,7 @@
   "rejectTitle": "رفض المتجر",
   "rejectSubtitle": "اكتب سبب الرفض ليظهر للمندوب",
   "rejectNote": "سبب الرفض",
-  "reviewedBy": "راجعه {name} · {when}",
+  "reviewedBy": "راجعه {name} • {when}",
   "@reviewedBy": {
     "placeholders": {
       "name": {
@@ -382,7 +382,7 @@
   },
   "dupReasonPhone": "نفس رقم الهاتف",
   "dupReasonProximity": "موقع متقارب",
-  "dupMeta": "{distance} م · تشابه {sim}٪",
+  "dupMeta": "{distance} م • تشابه {sim}٪",
   "@dupMeta": {
     "placeholders": {
       "distance": {
@@ -496,7 +496,7 @@
   "inactive": "معطل",
   "deviceBound": "مرتبط",
   "deviceFree": "غير مرتبط",
-  "todayCounts": "{v} زيارة · {s} متجر",
+  "todayCounts": "{v} زيارة • {s} متجر",
   "@todayCounts": {
     "placeholders": {
       "v": {
@@ -525,7 +525,7 @@
   "deactivateConfirm": "سيتم إيقاف الحساب وإنهاء جلساته. متابعة؟",
   "activate": "تفعيل الحساب",
   "allRoles": "كل الأدوار",
-  "repProfileSubtitle": "{username} · {territories}",
+  "repProfileSubtitle": "{username} • {territories}",
   "@repProfileSubtitle": {
     "placeholders": {
       "username": {
@@ -592,7 +592,7 @@
       }
     }
   },
-  "tasksSubtitle": "{open} مهمة مفتوحة · {overdue} متأخرة",
+  "tasksSubtitle": "{open} مهمة مفتوحة • {overdue} متأخرة",
   "@tasksSubtitle": {
     "placeholders": {
       "open": {
@@ -922,7 +922,7 @@
       }
     }
   },
-  "completedVisitsKm": "{n} زيارات مكتملة  ·  {km} كم",
+  "completedVisitsKm": "{n} زيارات مكتملة  •  {km} كم",
   "@completedVisitsKm": {
     "placeholders": {
       "n": {
@@ -933,7 +933,7 @@
       }
     }
   },
-  "repLineVisits": "{territory}  ·  {n} زيارات",
+  "repLineVisits": "{territory}  •  {n} زيارات",
   "@repLineVisits": {
     "placeholders": {
       "territory": {
@@ -964,7 +964,7 @@
       }
     }
   },
-  "tasksOpenDone": "{open} مهام مفتوحة  ·  {done} مكتملة هذا الشهر",
+  "tasksOpenDone": "{open} مهام مفتوحة  •  {done} مكتملة هذا الشهر",
   "@tasksOpenDone": {
     "placeholders": {
       "open": {

@@ -143,7 +143,7 @@ class _ContentState extends ConsumerState<_Content> {
           _Photos(photos: d.photos),
           section(l.storeInfo, [
             for (final c in d.contacts)
-              line(l.contactLine(lookups.label('contact_role', c.roleCode, ar), c.fullName) + (c.isPrimary ? '  ·  ${l.primaryContact}' : '')),
+              line(l.contactLine(lookups.label('contact_role', c.roleCode, ar), c.fullName) + (c.isPrimary ? '  •  ${l.primaryContact}' : '')),
             for (final c in d.contacts) line(l.phoneLine(c.phone)),
             if (r.address != null) line(l.addressLine(r.address!)),
             line(l.repLine(r.repName, lastVisit == null ? l.neverVisited : l.lastVisitAgo(context.ago(lastVisit)))),
@@ -166,7 +166,7 @@ class _ContentState extends ConsumerState<_Content> {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 14),
                     child: Text(
-                      '${v.checkInAt == null ? '' : context.dateTime(v.checkInAt!)}${v.autoClosed ? '  ·  ${l.autoClosed}' : ''}',
+                      '${v.checkInAt == null ? '' : context.dateTime(v.checkInAt!)}${v.autoClosed ? '  •  ${l.autoClosed}' : ''}',
                       style: BrandText.micro(),
                     ),
                   ),
@@ -178,7 +178,7 @@ class _ContentState extends ConsumerState<_Content> {
           section(l.auditTrail, [
             if (d.audit.isEmpty) line(l.noAudit),
             for (final a in d.audit.take(10))
-              line('${_auditLabel(a.action)} · ${a.actorName ?? l.none} · ${a.at == null ? '' : context.dateTime(a.at!)}'
+              line('${_auditLabel(a.action)} • ${a.actorName ?? l.none} • ${a.at == null ? '' : context.dateTime(a.at!)}'
                   '${a.changed.isEmpty ? '' : '\n${a.changed.keys.join('، ')}'}'),
           ]),
         ]),

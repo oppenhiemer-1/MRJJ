@@ -104,7 +104,7 @@ class _Sidebar extends ConsumerWidget {
             const SizedBox(height: BrandTokens.s10),
             Text(l.versionLine(version), style: BrandText.micro()),
             const SizedBox(height: BrandTokens.s10),
-            if (user != null) Text('${user.fullName} · ${context.roleLabel(user.role.name)}', style: BrandText.caption(), overflow: TextOverflow.ellipsis),
+            if (user != null) Text('${user.fullName} • ${context.roleLabel(user.role.name)}', style: BrandText.caption(), overflow: TextOverflow.ellipsis),
           ]),
         ),
       ]),

@@ -68,7 +68,7 @@ class RepHomeScreen extends ConsumerWidget {
               for (final t in monthly) ...[
                 const SizedBox(height: RepTokens.lg),
                 Row(children: [
-                  Expanded(child: Text('${context.metricLabel(t.target.metric)} · ${context.periodLabel(t.target.period)}', style: RepText.label())),
+                  Expanded(child: Text('${context.metricLabel(t.target.metric)} • ${context.periodLabel(t.target.period)}', style: RepText.label())),
                   Text('${context.n(t.achieved)} / ${context.n(t.target.targetValue)}', style: RepText.label(BrandTokens.yellow)),
                 ]),
                 const SizedBox(height: RepTokens.xs),

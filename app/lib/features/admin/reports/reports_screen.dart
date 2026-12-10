@@ -391,7 +391,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               SizedBox(
                 height: 30,
                 child: Row(children: [
-                  SizedBox(width: 200, child: Text('${t.userName} · ${context.metricLabel(t.metric)}', style: BrandText.cell(), overflow: TextOverflow.ellipsis)),
+                  SizedBox(width: 200, child: Text('${t.userName} • ${context.metricLabel(t.metric)}', style: BrandText.cell(), overflow: TextOverflow.ellipsis)),
                   Expanded(child: LiquidProgress(value: t.pct / 100)),
                   SizedBox(width: 64, child: Text(l.pctValue(context.pct(t.pct)), textAlign: TextAlign.end, style: BrandText.cellStrong(BrandTokens.yellow))),
                 ]),
