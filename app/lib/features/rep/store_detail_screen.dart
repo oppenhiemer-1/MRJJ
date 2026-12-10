@@ -118,6 +118,23 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
                 const SizedBox(height: RepTokens.xs),
                 Text(store.address!, style: RepText.body()),
               ],
+              if (store.status == 'rejected') ...[
+                const SizedBox(height: RepTokens.md),
+                RepCard(
+                  color: BrandTokens.ink3,
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.block, color: BrandTokens.danger),
+                    const SizedBox(width: RepTokens.md),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(l.rejectNote, style: RepText.title()),
+                        const SizedBox(height: RepTokens.xs),
+                        Text((store.reviewNote ?? '').trim().isEmpty ? l.repRejectedNoNote : store.reviewNote!, style: RepText.body()),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ],
               const SizedBox(height: RepTokens.md),
               Wrap(spacing: RepTokens.sm, runSpacing: RepTokens.sm, children: [
                 RepPill(label: lookups.label('store_size', store.sizeCode, ar), color: BrandTokens.ink3, textColor: BrandTokens.white),

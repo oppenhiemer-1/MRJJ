@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(BrandTokens.pagePadH, BrandTokens.pagePadTop, BrandTokens.pagePadH, BrandTokens.pagePadBottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         PageHeading(title: l.navSettings, subtitle: l.settingsSubtitle, actions: [
-          BrandButton.secondary(label: l.componentGallery, icon: Icons.widgets_outlined, onPressed: () => context.go(Routes.gallery)),
+          // A developer tool: only in debug builds (the route stays for design/capture.ps1).
+          if (kDebugMode)
+            BrandButton.secondary(label: l.componentGallery, icon: Icons.widgets_outlined, onPressed: () => context.go(Routes.gallery)),
         ]),
         const SizedBox(height: BrandTokens.sectionGap),
         ChipToggle<_Tab>(

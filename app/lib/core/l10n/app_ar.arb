@@ -49,6 +49,7 @@
   "errWrongCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
   "errRepNotAllowed": "تطبيق الإدارة مخصص للمشرفين والمدراء فقط.",
   "errDeviceBound": "هذا الحساب مرتبط بجهاز آخر.",
+  "errAccountDisabled": "هذا الحساب معطّل. تواصل مع مدير النظام.",
   "errNotFound": "العنصر غير موجود.",
   "errGeneric": "حدث خطأ: {message}",
   "@errGeneric": {
@@ -79,7 +80,7 @@
   "roleAdmin": "مدير النظام",
   "roleSupervisor": "مشرف",
   "roleRep": "مندوب",
-  "topSearchHint": "ابحث عن متجر أو مندوب",
+  "topSearchHint": "ابحث عن متجر",
   "pendingApprovalsTip": "{n} متجر بانتظار الموافقة",
   "@pendingApprovalsTip": {
     "placeholders": {
@@ -320,6 +321,7 @@
   "rejectTitle": "رفض المتجر",
   "rejectSubtitle": "اكتب سبب الرفض ليظهر للمندوب",
   "rejectNote": "سبب الرفض",
+  "repRejectedNoNote": "رفضته الإدارة دون ذكر سبب. اسأل مشرفك.",
   "reviewedBy": "راجعه {name} • {when}",
   "@reviewedBy": {
     "placeholders": {
@@ -1144,6 +1146,9 @@
   "trackingAlwaysTitle": "اسمح بالموقع طوال الوقت",
   "trackingAlwaysBody": "ليستمر تسجيل المسار والشاشة مقفلة، اختر «السماح طوال الوقت» في الخطوة التالية.",
   "trackingAllowAlways": "السماح طوال الوقت",
+  "trackingBatteryTitle": "اسمح للتطبيق بالعمل في الخلفية",
+  "trackingBatteryBody": "توفير البطارية في الهاتف قد يوقف التطبيق في الخلفية، فينقطع مسار الوردية. اختر «السماح» في النافذة التالية.",
+  "trackingAllowBattery": "السماح بالعمل في الخلفية",
   "trackingSkip": "تخطٍّ",
   "trackingDenied": "لم يُمنح إذن الموقع. يمكنك تفعيله من إعدادات الهاتف.",
   "repStoresToday": "متاجر اليوم",
@@ -1394,7 +1399,7 @@
   "galleryPhone": "مكونات الجوال (المندوب)",
   "repServerLabel": "الخادم: {host}",
   "repServerTitle": "عنوان الخادم",
-  "repServerBody": "للتجربة فقط: العنوان الذي أرسله لك المسؤول، مثل https://xxxx.trycloudflare.com",
+  "repServerBody": "اترك العنوان الافتراضي إلا إذا طلب منك مدير النظام تغييره.",
   "repServerInvalid": "اكتب عنواناً صحيحاً يبدأ بـ https://",
   "repServerReset": "العنوان الافتراضي",
   "appLockTitle": "التطبيق مقفل",

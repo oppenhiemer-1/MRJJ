@@ -2,8 +2,13 @@ package iq.mrj.mrj
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
@@ -12,6 +17,9 @@ import io.flutter.plugin.common.MethodChannel
 
 // FragmentActivity: local_auth shows the system fingerprint / screen-lock prompt (plan 10.1 app lock).
 class MainActivity : FlutterFragmentActivity() {
+    // Answered when the rep closes the notification permission prompt.
+    private var notificationResult: MethodChannel.Result? = null
+
     // The engine outlives the screen: if the rep swipes the app away during a shift, the Dart side
     // keeps running under the location foreground service and the track continues (plan section 9).
     override fun provideFlutterEngine(context: Context): FlutterEngine {
@@ -43,14 +51,56 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     result.success(null)
                 }
+                // Android 13+ shows the "shift is on" notification only with this permission. Answers once
+                // the prompt closes, so the location prompts that follow don't collide with it.
+                "requestNotifications" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        notificationResult?.success(null)
+                        notificationResult = result
+                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
+                    } else {
+                        result.success(null)
+                    }
+                }
+                // Battery optimisation (Doze, and the stricter savers of Xiaomi, Oppo, Samsung) stops the
+                // tracking service; the exemption keeps it running for the whole shift.
+                "batteryExempt" -> {
+                    val pm = app.getSystemService(Context.POWER_SERVICE) as PowerManager
+                    result.success(pm.isIgnoringBatteryOptimizations(app.packageName))
+                }
+                "requestBatteryExempt" -> {
+                    try {
+                        startActivity(
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${app.packageName}"))
+                        )
+                    } catch (e: Exception) {
+                        // Some phones hide the direct prompt: open the battery optimisation list instead.
+                        try {
+                            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                        } catch (_: Exception) {
+                        }
+                    }
+                    result.success(null)
+                }
                 "significantChanges" -> result.success(null) // iOS only
                 else -> result.notImplemented()
             }
         }
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATION_REQUEST) {
+            notificationResult?.success(null)
+            notificationResult = null
+        }
+    }
+
     private companion object {
         const val ENGINE = "main"
         const val BACKGROUND_REQUEST = 7301
+        const val NOTIFICATION_REQUEST = 7302
     }
 }

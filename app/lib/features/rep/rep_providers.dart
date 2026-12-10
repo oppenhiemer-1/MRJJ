@@ -346,7 +346,8 @@ final targetProgressProvider = StreamProvider<List<TargetProgress>>((ref) {
     variables: [
       Variable.withString(rep),
       Variable.withDateTime(DateTime(today.year, today.month)),
-      Variable.withDateTime(_startOfDay(today).subtract(Duration(days: today.weekday - 1))),
+      // Weeks start on Saturday, as on the server (targets/progress.ts) and the admin dashboard.
+      Variable.withDateTime(_startOfDay(today).subtract(Duration(days: (today.weekday + 1) % 7))),
       Variable.withDateTime(_startOfDay(today)),
     ],
     readsFrom: {db.stores, db.visits},

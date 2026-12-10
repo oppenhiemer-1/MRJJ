@@ -151,6 +151,7 @@ class SyncEngine {
               businessRating: v('business_rating', _intN),
               notes: v('notes', _strN),
               status: v('status', _str),
+              reviewNote: v('review_note', _strN),
               ownerRepId: v('owner_rep_id', _strN),
               createdAt: v('created_at', _date),
               updatedAt: v('updated_at', _date),

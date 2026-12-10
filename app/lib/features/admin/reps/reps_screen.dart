@@ -200,7 +200,13 @@ class _RepsScreenState extends ConsumerState<RepsScreen> {
                     loadingMore: _loading,
                     onLoadMore: () => _load(_gen),
                     empty: EmptyView(text: l.noResults),
-                    onRowTap: (u) => u.role == Role.rep ? context.go(Routes.rep(u.id)) : _action(u, 'edit'),
+                    onRowTap: (u) {
+                      if (u.role == Role.rep) {
+                        context.go(Routes.rep(u.id));
+                      } else if (isAdmin) {
+                        _action(u, 'edit');
+                      }
+                    },
                     columns: [
                       BrandColumn(
                         label: l.colName,
@@ -245,16 +251,18 @@ class _RepsScreenState extends ConsumerState<RepsScreen> {
                           width: 90,
                         ),
                       ),
-                      BrandColumn(
-                        label: '',
-                        width: 44,
-                        cell: (u) => PopupMenuButton<String>(
-                          tooltip: '',
-                          icon: const Icon(Icons.more_vert, color: BrandTokens.mute, size: 20),
-                          itemBuilder: (_) => userActionItems(context, u),
-                          onSelected: (a) => _action(u, a),
+                      // Editing users is admin-only on the server; supervisors get no menu rather than refusals.
+                      if (isAdmin)
+                        BrandColumn(
+                          label: '',
+                          width: 44,
+                          cell: (u) => PopupMenuButton<String>(
+                            tooltip: '',
+                            icon: const Icon(Icons.more_vert, color: BrandTokens.mute, size: 20),
+                            itemBuilder: (_) => userActionItems(context, u),
+                            onSelected: (a) => _action(u, a),
+                          ),
                         ),
-                      ),
                     ],
                   ),
           ),

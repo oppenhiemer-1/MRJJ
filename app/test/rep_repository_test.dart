@@ -66,4 +66,30 @@ void main() {
     expect((jsonDecode(checkout.fieldsJson) as Map).containsKey('store_id'), isFalse);
     expect(ops.last.entity, 'tasks');
   });
+
+  test('a visit draft survives until check-out, and auto-close keeps it', () async {
+    final storeId = await repo.createStore(store(1));
+    final a = await repo.checkIn(storeId: storeId, repId: 'rep1', lat: 33.301, lng: 44.4, distanceM: 4);
+    final b = await repo.checkIn(storeId: storeId, repId: 'rep1', lat: 33.301, lng: 44.4, distanceM: 4);
+
+    await repo.saveVisitDraft(a, const VisitDraft(cooperation: 3, summary: 'half written'));
+    expect((await repo.visitDraft(a))?.summary, 'half written');
+    await repo.saveVisitDraft(a, const VisitDraft());
+    expect(await repo.visitDraft(a), isNull, reason: 'an empty draft is removed');
+
+    await repo.saveVisitDraft(a, const VisitDraft(cooperation: 3, summary: 'half written'));
+    await repo.checkOut(visitId: a, lat: null, lng: null, cooperation: 4, summary: 'done');
+    expect(await repo.visitDraft(a), isNull);
+
+    await repo.saveVisitDraft(b, const VisitDraft(cooperation: 2, summary: 'left early'));
+    final later = RepRepository(db, clock: () => DateTime.utc(2026, 12, 9, 22));
+    expect(await later.autoCloseStale('rep1', 8), 1);
+    final closed = await (db.select(db.visits)..where((v) => v.id.equals(b))).getSingle();
+    expect(closed.autoClosed, isTrue);
+    expect(closed.cooperationLevel, 2);
+    expect(closed.summary, 'left early');
+    final op = (await (db.select(db.outbox)..orderBy([(o) => OrderingTerm.asc(o.seq)])).get()).last;
+    expect(jsonDecode(op.fieldsJson), containsPair('summary', 'left early'));
+    expect(await repo.visitDraft(b), isNull);
+  });
 }

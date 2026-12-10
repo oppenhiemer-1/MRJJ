@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n_ext.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/local/local_db.dart';
+import '../../data/local/rep_repository.dart';
 import 'rep_providers.dart';
 import 'services/device_services.dart';
 import 'store_detail_screen.dart' show locationErrorText;
@@ -25,22 +26,54 @@ class VisitScreen extends ConsumerStatefulWidget {
 
 class _VisitScreenState extends ConsumerState<VisitScreen> {
   final _summary = TextEditingController();
+  late final RepRepository _repo = ref.read(repRepositoryProvider);
   late final Timer _tick;
+  Timer? _save;
   int? _coop;
   bool _busy = false;
   bool _photoBusy = false;
+  bool _restored = false;
+  bool _checkedOut = false;
 
   @override
   void initState() {
     super.initState();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _summary.addListener(_scheduleSave);
+    unawaited(_restore());
   }
 
   @override
   void dispose() {
     _tick.cancel();
+    _save?.cancel();
+    _saveNow();
     _summary.dispose();
     super.dispose();
+  }
+
+  /// Brings back the report and score typed before the rep left this screen.
+  Future<void> _restore() async {
+    final draft = await _repo.visitDraft(widget.visitId);
+    if (!mounted) return;
+    if (draft != null) {
+      setState(() {
+        _coop ??= draft.cooperation;
+        if (_summary.text.isEmpty) _summary.text = draft.summary;
+      });
+    }
+    _restored = true;
+  }
+
+  void _scheduleSave() {
+    if (!_restored || _checkedOut) return;
+    _save?.cancel();
+    _save = Timer(const Duration(milliseconds: 500), _saveNow);
+  }
+
+  void _saveNow() {
+    if (!_restored || _checkedOut) return;
+    unawaited(_repo.saveVisitDraft(widget.visitId, VisitDraft(cooperation: _coop, summary: _summary.text)));
   }
 
   Future<void> _addPhoto(LocalVisit v) async {
@@ -91,6 +124,8 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
         cooperation: coop,
         summary: summary.isEmpty ? null : summary,
       );
+      _checkedOut = true; // check-out cleared the draft; don't write it back on dispose
+      _save?.cancel();
       sync.afterLocalWrite();
       if (mounted) {
         repSnack(context, l.repVisitSaved);
@@ -162,7 +197,12 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
                         if (i > 1) const SizedBox(width: RepTokens.sm),
                         Expanded(
                           child: GestureDetector(
-                            onTap: closed ? null : () => setState(() => _coop = i),
+                            onTap: closed
+                                ? null
+                                : () {
+                                    setState(() => _coop = i);
+                                    _scheduleSave();
+                                  },
                             child: AnimatedContainer(
                               duration: RepTokens.motion,
                               height: 48,

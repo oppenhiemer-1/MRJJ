@@ -8,6 +8,31 @@ import 'local_db.dart';
 const _uuid = Uuid();
 String newId() => _uuid.v4();
 
+/// What the rep has typed on an open visit. It lives in the local key-value table, so leaving the
+/// visit screen (or the app being killed) before check-out loses nothing.
+class VisitDraft {
+  const VisitDraft({this.cooperation, this.summary = ''});
+
+  final int? cooperation;
+  final String summary;
+
+  bool get isEmpty => cooperation == null && summary.trim().isEmpty;
+
+  static String key(String visitId) => 'visit.draft.$visitId';
+
+  String encode() => jsonEncode({'c': cooperation, 's': summary});
+
+  static VisitDraft? decode(String? raw) {
+    if (raw == null) return null;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      return VisitDraft(cooperation: m['c'] as int?, summary: m['s'] as String? ?? '');
+    } on Object {
+      return null;
+    }
+  }
+}
+
 /// Every rep write goes through here: one transaction updates the local row and appends an
 /// outbox op holding only the changed fields (plan section 8). Nothing here touches the network.
 class RepRepository {
@@ -170,6 +195,7 @@ class RepRepository {
         'cooperation_level': cooperation,
         'summary': summary,
       }, at);
+      await setKv(VisitDraft.key(visitId), null);
       final open = await (db.select(db.tasks)
             ..where((t) => t.storeId.equals(visit.storeId) & t.type.equals('visit_store') & t.status.equals('open') & t.deletedAt.isNull()))
           .get();
@@ -191,8 +217,22 @@ class RepRepository {
           .get();
       for (final v in stale) {
         final closeAt = v.checkInAt.add(limit);
-        await (db.update(db.visits)..where((x) => x.id.equals(v.id))).write(VisitsCompanion(checkOutAt: Value(closeAt), autoClosed: const Value(true)));
-        await _enqueue('visits', v.id, {'check_out_at': closeAt.toUtc().toIso8601String(), 'auto_closed': true}, at);
+        // Keep whatever the rep had typed on the visit screen.
+        final draft = await visitDraft(v.id);
+        final summary = draft?.summary.trim() ?? '';
+        await (db.update(db.visits)..where((x) => x.id.equals(v.id))).write(VisitsCompanion(
+              checkOutAt: Value(closeAt),
+              autoClosed: const Value(true),
+              cooperationLevel: draft?.cooperation == null ? const Value.absent() : Value(draft!.cooperation),
+              summary: summary.isEmpty ? const Value.absent() : Value(summary),
+            ));
+        await _enqueue('visits', v.id, {
+          'check_out_at': closeAt.toUtc().toIso8601String(),
+          'auto_closed': true,
+          if (draft?.cooperation != null) 'cooperation_level': draft!.cooperation,
+          if (summary.isNotEmpty) 'summary': summary,
+        }, at);
+        await setKv(VisitDraft.key(v.id), null);
       }
       return stale.length;
     });
@@ -224,6 +264,12 @@ class RepRepository {
   }
 
   // ---------------------------------------------------------------- kv
+
+  /// The report and cooperation score typed on an open visit, kept until check-out.
+  Future<VisitDraft?> visitDraft(String visitId) async => VisitDraft.decode(await kv(VisitDraft.key(visitId)));
+
+  Future<void> saveVisitDraft(String visitId, VisitDraft draft) =>
+      setKv(VisitDraft.key(visitId), draft.isEmpty ? null : draft.encode());
 
   Future<String?> kv(String key) async => (await (db.select(db.kv)..where((k) => k.key.equals(key))).getSingleOrNull())?.value;
   Future<void> setKv(String key, String? value) => value == null

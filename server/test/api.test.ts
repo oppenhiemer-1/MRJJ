@@ -55,7 +55,9 @@ describe('auth', () => {
     expect((await api(ctx.app, t).get('/auth/me')).status).toBe(200);
     await w.admin.post(`/users/${tmp.id}/deactivate`);
     expect((await api(ctx.app, t).get('/auth/me')).status).toBe(401);
-    expect((await login(ctx.app, 'tmp')).status).toBe(401);
+    const res = await login(ctx.app, 'tmp');
+    expect(res.status).toBe(403);
+    expect((res.body as unknown as { error: { code: string } }).error.code).toBe('account_disabled');
   });
 });
 

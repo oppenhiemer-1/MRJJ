@@ -127,7 +127,8 @@ class _RepLoginScreenState extends ConsumerState<RepLoginScreen> {
                     TextButton.icon(
                       onPressed: _editServer,
                       icon: const Icon(Icons.dns_outlined, size: 18, color: BrandTokens.mute),
-                      label: Text(l.repServerLabel(server), style: RepText.labelSm(BrandTokens.mute)),
+                      // LRI/PDI keep the host name left-to-right inside Arabic text.
+                      label: Text(l.repServerLabel('\u2066$server\u2069'), style: RepText.labelSm(BrandTokens.mute)),
                     ),
                     const PrivacyLink(),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
