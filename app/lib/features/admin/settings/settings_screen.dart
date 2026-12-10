@@ -488,6 +488,10 @@ List<(String, String, String)> _thresholds(L10n l) => [
       ('visit_auto_close_hours', l.thrAutoClose, l.unitHours),
       ('signal_lost_minutes', l.thrSignalLost, l.unitMinutes),
       ('tracking_min_accuracy_m', l.thrTrackingAccuracy, l.unitMeters),
+      ('tracking_distance_m', l.thrTrackingDistance, l.unitMeters),
+      ('tracking_interval_s', l.thrTrackingInterval, l.unitSeconds),
+      ('tracking_heartbeat_minutes', l.thrTrackingHeartbeat, l.unitMinutes),
+      ('tracking_keep_days', l.thrTrackingKeepDays, l.unitDays),
       ('stale_store_days', l.thrStaleDays, l.unitDays),
     ];
 

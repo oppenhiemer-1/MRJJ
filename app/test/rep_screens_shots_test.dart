@@ -25,6 +25,8 @@ import 'package:mrj/features/rep/login_screen.dart';
 import 'package:mrj/features/rep/rep_providers.dart';
 import 'package:mrj/features/rep/rep_routes.dart';
 import 'package:mrj/features/rep/services/device_services.dart';
+import 'package:mrj/features/rep/tracking/shift_tracker.dart';
+import 'package:mrj/features/rep/tracking/tracking_disclosure_screen.dart';
 
 const repId = 'aaaaaaaa-0000-4000-8000-000000000001';
 const terrId = 'bbbbbbbb-0000-4000-8000-000000000001';
@@ -41,6 +43,13 @@ class _FixedLocale extends LocaleController {
 class _IdleSync extends SyncController {
   @override
   SyncState build() => const SyncState();
+}
+
+class _IdleTracker extends ShiftTracker {
+  _IdleTracker(this.status);
+  final TrackingStatus status;
+  @override
+  TrackingStatus build() => status;
 }
 
 class _NoGps extends LocationService {
@@ -143,7 +152,7 @@ Future<void> _seed(LocalDb db) async {
       ));
     }
     b.insert(db.kv, KvCompanion.insert(key: SyncEngine.kLastSync, value: now.subtract(const Duration(minutes: 20)).toIso8601String()));
-    b.insert(db.kv, KvCompanion.insert(key: 'shift.started_at', value: now.subtract(const Duration(hours: 3)).toIso8601String()));
+    b.insert(db.shifts, ShiftsCompanion.insert(id: 'shift1', startedAt: now.subtract(const Duration(hours: 3))));
   });
 }
 
@@ -179,7 +188,7 @@ void main() {
     await _loadFonts();
   });
 
-  Future<void> shoot(WidgetTester tester, String name, {String? path, Widget? home, String? draft}) async {
+  Future<void> shoot(WidgetTester tester, String name, {String? path, Widget? home, String? draft, TrackingStatus tracking = TrackingStatus.running}) async {
     await tester.runAsync(() async {
       db = LocalDb(NativeDatabase.memory());
       await _seed(db);
@@ -197,6 +206,7 @@ void main() {
         localDbProvider.overrideWithValue(db),
         repUserProvider.overrideWithValue(user),
         syncControllerProvider.overrideWith(_IdleSync.new),
+        shiftTrackerProvider.overrideWith(() => _IdleTracker(tracking)),
         localeProvider.overrideWith(_FixedLocale.new),
         installedVersionProvider.overrideWith((_) async => '1.0.0'),
         locationServiceProvider.overrideWithValue(_NoGps()),
@@ -271,4 +281,6 @@ void main() {
   testWidgets('10 visit', (t) => shoot(t, '10_visit', path: RepRoutes.visit(openVisit)));
   testWidgets('11 tasks', (t) => shoot(t, '11_tasks', path: RepRoutes.tasks));
   testWidgets('12 sync', (t) => shoot(t, '12_sync', path: RepRoutes.sync));
+  testWidgets('13 home, location off', (t) => shoot(t, '13_home_location_off', path: RepRoutes.home, tracking: TrackingStatus.servicesOff));
+  testWidgets('14 tracking disclosure', (t) => shoot(t, '14_tracking_disclosure', home: const TrackingDisclosureScreen()));
 }

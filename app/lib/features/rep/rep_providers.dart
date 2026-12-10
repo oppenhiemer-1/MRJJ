@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local/local_db.dart';
 import '../../data/local/rep_repository.dart';
 import '../../data/local/sync_engine.dart';
+import '../../data/local/tracking_store.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import 'services/device_services.dart';
@@ -53,6 +54,11 @@ class Thresholds {
   double get pinMaxMoveM => _v('pin_max_move_m', 150);
   double get visitAutoCloseHours => _v('visit_auto_close_hours', 4);
   int get staleStoreDays => _v('stale_store_days', 30).round();
+  double get trackingDistanceM => _v('tracking_distance_m', 50);
+  double get trackingIntervalS => _v('tracking_interval_s', 60);
+  double get trackingHeartbeatMinutes => _v('tracking_heartbeat_minutes', 5);
+  double get trackingMaxAccuracyM => _v('tracking_min_accuracy_m', 100);
+  double get trackingKeepDays => _v('tracking_keep_days', 7);
 }
 
 Thresholds _thresholdsOf(List<LocalSetting> rows) => Thresholds({for (final r in rows) r.key: r.value});
@@ -464,7 +470,11 @@ class SyncController extends Notifier<SyncState> {
       final repo = ref.read(repRepositoryProvider);
       final rep = ref.read(repUserProvider).id;
       await repo.claimFor(rep);
-      await repo.autoCloseStale(rep, (await readThresholds(ref.read(localDbProvider))).visitAutoCloseHours);
+      final t = await readThresholds(ref.read(localDbProvider));
+      await repo.autoCloseStale(rep, t.visitAutoCloseHours);
+      final tracking = TrackingStore(ref.read(localDbProvider));
+      await tracking.autoEndStale();
+      await tracking.prune(t.trackingKeepDays.round());
       return report = await ref.read(syncEngineProvider).run();
     } finally {
       if (ref.mounted) state = SyncState(last: report); // signed out mid-sync: nothing to update
@@ -478,15 +488,3 @@ class SyncController extends Notifier<SyncState> {
 }
 
 final syncControllerProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
-
-// ------------------------------------------------------------------ shift
-
-/// Start time of the open shift, kept locally; server shifts and tracking arrive in milestone 6.
-final shiftProvider = StreamProvider<DateTime?>((ref) {
-  final db = ref.watch(localDbProvider);
-  return (db.select(db.kv)..where((k) => k.key.equals('shift.started_at')))
-      .watchSingleOrNull()
-      .map((e) => e == null ? null : DateTime.tryParse(e.value)?.toLocal());
-});
-
-Future<void> setShift(RepRepository repo, bool on) => repo.setKv('shift.started_at', on ? DateTime.now().toUtc().toIso8601String() : null);

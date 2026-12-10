@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../../core/errors.dart';
 import '../api_client.dart';
 import 'local_db.dart';
+import 'tracking_store.dart';
 
 /// Result of one sync pass, shown on the sync screen.
 class SyncReport {
@@ -16,7 +17,7 @@ class SyncReport {
   final Object? error;
 }
 
-/// Push, pull, then photo upload (plan section 8). Safe to call repeatedly; one pass at a time.
+/// Push, pull, photo upload, then shifts and location batches (plan section 8). Safe to call repeatedly; one pass at a time.
 class SyncEngine {
   SyncEngine(this.db, this.api);
 
@@ -35,6 +36,7 @@ class SyncEngine {
       (pushed, rejected) = await _push();
       pulled = await _pull();
       uploaded = await _uploadPhotos();
+      await TrackingUploader(db, api).upload();
       await db.into(db.kv).insertOnConflictUpdate(KvCompanion.insert(key: kLastSync, value: DateTime.now().toUtc().toIso8601String()));
       return SyncReport(pushed: pushed, rejected: rejected, pulled: pulled, uploaded: uploaded);
     } on Object catch (e) {

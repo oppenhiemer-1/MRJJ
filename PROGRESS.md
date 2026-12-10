@@ -96,3 +96,27 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - "Not visited in N days" and "visited in the last N days" take N from the server's `stale_store_days` (live from the synced settings, 30 until the first pull); see DECISIONS.
 - Rows already showed days since the last visit ("last visit: N days ago" / "not visited yet").
 - Tests: `test/rep_store_filters_test.dart` (every filter alone and combined, search by address and phone, the server setting moving the cut-off, the query plan using the `store_id` indexes, and the pickers on the screen). 32 app tests pass; analyze is clean.
+
+## Shifts and background tracking (milestone 6, 2026-12-10)
+- Server: `POST /shifts/start`, `/shifts/:id/end`, `/locations/batch` (up to 500 points, the rep's own only,
+  replays ignored, `rep_last_location` only moves forward) and `/tracking-events`; open shifts end at 23:59
+  Baghdad time (job every 5 minutes and after each start). Tracking thresholds are server settings (migration
+  002) and appear in Settings → Thresholds. `test/tracking.test.ts`; 61 server tests pass, typecheck clean.
+- Phone: shifts, points and tracking events live in local tables (drift schema 2) and upload after photos in
+  each sync pass; points are deleted once the server has them and kept 7 days at most. A full-screen disclosure
+  precedes the first tracking permission prompt (When In Use, then Always). During a shift the tracker keeps a
+  point every 50 m, or every 60 s while moving, a heartbeat every 5 minutes when still, drops fixes worse than
+  100 m, and records location off, permission downgrade and mocked location. The shift card warns when the
+  route isn't being recorded. Android: foreground service, background location permission, cached engine.
+  iOS: background location mode, Always usage text, significant-location-change relaunch, native "Always" prompt.
+- `test/tracking_test.dart` covers the sampler, 23:59 auto-end, 7-day pruning, batched upload (500 per request,
+  delete after confirm, retry on network errors) and the tracker with a fake GPS. 39 app tests pass; analyze clean.
+- Checked against the dev database with a simulated phone (rep29, 40 points over 1.8 km): live position,
+  battery, track, distance and events reach the admin endpoints.
+
+### Not done / blocked
+- Emulator walk with the real APK skipped for now (decided 2026-12-10): it needs this branch's APK from the
+  Android APK workflow (run by hand on the branch). Check then: start a shift, move with `adb emu geo fix`, see the
+  track on the Windows map, end the shift, and confirm "Allow all the time" opens the Android setting.
+- iOS: the unsigned build check passed on GitHub (run #1 on this branch, commit 4227f3b); background tracking and
+  the "Always" prompt still need a real iPhone (TestFlight).

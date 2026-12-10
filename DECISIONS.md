@@ -21,6 +21,10 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Local development uses a `local` storage driver (files under server/storage); production uses S3.
 - Reports export xlsx only; no PDF export.
 - Offline sync, photo upload from the field and location ingest are deferred to milestones 5/6 (iOS); server endpoints for them are not exercised by the Windows app.
+- Shifts, location points and tracking events are written by their own endpoints (plan 7), not through applyOp: they are append-only tracking data outside pull sync. Shift start and end are audited; points and events are not (volume).
+- Shift times from the phone are capped at the server's clock; a repeated end keeps the earlier time, and a new start closes an older open shift of the same rep.
+- `/locations/batch` acknowledges but does not store points older than 31 days, more than 10 minutes in the future, or less accurate than `tracking_min_accuracy_m`; the phone drops a batch the server refuses with a 4xx so one bad batch never blocks the rest.
+- Tracking thresholds are settings like the others: `tracking_distance_m` 50, `tracking_interval_s` 60, `tracking_heartbeat_minutes` 5, `tracking_keep_days` 7 (migration 002), next to the existing `tracking_min_accuracy_m` 100.
 
 ## Infrastructure
 - Object storage runs RustFS (S3-compatible) instead of MinIO, because MinIO no longer publishes public images; the compose service keeps the name `minio`.
@@ -52,9 +56,16 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Store name and address sit on add-store step 1 under the map; the Stitch steps have no name field.
 - Territory is auto-selected when the rep has one; with several the rep picks it, because the phone has no territory shapes to match the position against.
 - "Continue anyway" on a duplicate warning appends the rep's reason to the store notes (no dedicated column yet).
-- Mocked-location detection is read from the GPS fix but not stored yet (no server column); records aren't flagged until the server gains one.
+- Mocked locations are flagged on track points (`is_mocked`) and as tracking events; stores and visits are not flagged yet (no server column).
 - Face ID / passcode gate on reopen (plan 10.1) is not built yet; the cached session restores offline.
-- Shift start/stop is kept on the phone only until shifts and tracking land (milestone 6).
+- Shifts are recorded on the phone first (local `shifts` table, the source of truth offline) and uploaded to `/shifts/start` and `/shifts/:id/end` in each sync pass, after photos and before location batches.
+- The tracking disclosure is shown the first time the rep starts a shift (where tracking begins), not at first launch; store and visit fixes keep their own foreground prompt. "Not now" leaves the shift off; a denied permission still starts it and the shift card says the route isn't recorded.
+- Track sampling reads "standing still" as moving less than the fixes' own accuracy (GPS jitter); the GPS reports every 3 s on Android and continuously on iOS, and the sampler keeps the points.
+- Tracking events are recorded once per change (location services off, permission lower than before, first mocked fix), only during a shift. Kinds: `location_off`, `permission_downgraded`, `mock_location`.
+- The phone auto-ends a shift at 23:59 device local time (the server does the same in Asia/Baghdad time). Signing out ends the open shift.
+- Battery level comes from a small `mrj/device` platform channel: `battery_plus` cannot be added next to geolocator and connectivity_plus (conflicting `dbus` versions).
+- "Always" is asked natively through the same channel: geolocator only ever requests "When In Use" on iOS, and Android 11+ needs the background permission requested on its own (it opens the setting).
+- Android keeps the Flutter engine cached by the activity, so tracking under the foreground service survives the rep swiping the app away. The Android 13 notification permission is not requested; the foreground service runs without it.
 - Store list chips follow Stitch (all, approved, pending, benchmark); search covers name, address and contact phone. Size, category and last-visited filters are not on the phone yet.
 - The rep store map shows plain pins without clustering (a rep sees only their territories).
 - Visits open longer than `visit_auto_close_hours` are closed by the phone at its next sync (check-in + limit, `auto_closed = true`).

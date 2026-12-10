@@ -6225,6 +6225,1249 @@ class KvCompanion extends UpdateCompanion<KvEntry> {
   }
 }
 
+class $ShiftsTable extends Shifts with TableInfo<$ShiftsTable, LocalShift> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ShiftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startSentMeta = const VerificationMeta(
+    'startSent',
+  );
+  @override
+  late final GeneratedColumn<bool> startSent = GeneratedColumn<bool>(
+    'start_sent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("start_sent" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _endSentMeta = const VerificationMeta(
+    'endSent',
+  );
+  @override
+  late final GeneratedColumn<bool> endSent = GeneratedColumn<bool>(
+    'end_sent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("end_sent" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    startedAt,
+    endedAt,
+    startSent,
+    endSent,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shifts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalShift> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    if (data.containsKey('start_sent')) {
+      context.handle(
+        _startSentMeta,
+        startSent.isAcceptableOrUnknown(data['start_sent']!, _startSentMeta),
+      );
+    }
+    if (data.containsKey('end_sent')) {
+      context.handle(
+        _endSentMeta,
+        endSent.isAcceptableOrUnknown(data['end_sent']!, _endSentMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalShift map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalShift(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+      startSent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}start_sent'],
+      )!,
+      endSent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}end_sent'],
+      )!,
+    );
+  }
+
+  @override
+  $ShiftsTable createAlias(String alias) {
+    return $ShiftsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalShift extends DataClass implements Insertable<LocalShift> {
+  final String id;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final bool startSent;
+  final bool endSent;
+  const LocalShift({
+    required this.id,
+    required this.startedAt,
+    this.endedAt,
+    required this.startSent,
+    required this.endSent,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    map['start_sent'] = Variable<bool>(startSent);
+    map['end_sent'] = Variable<bool>(endSent);
+    return map;
+  }
+
+  ShiftsCompanion toCompanion(bool nullToAbsent) {
+    return ShiftsCompanion(
+      id: Value(id),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      startSent: Value(startSent),
+      endSent: Value(endSent),
+    );
+  }
+
+  factory LocalShift.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalShift(
+      id: serializer.fromJson<String>(json['id']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+      startSent: serializer.fromJson<bool>(json['startSent']),
+      endSent: serializer.fromJson<bool>(json['endSent']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+      'startSent': serializer.toJson<bool>(startSent),
+      'endSent': serializer.toJson<bool>(endSent),
+    };
+  }
+
+  LocalShift copyWith({
+    String? id,
+    DateTime? startedAt,
+    Value<DateTime?> endedAt = const Value.absent(),
+    bool? startSent,
+    bool? endSent,
+  }) => LocalShift(
+    id: id ?? this.id,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    startSent: startSent ?? this.startSent,
+    endSent: endSent ?? this.endSent,
+  );
+  LocalShift copyWithCompanion(ShiftsCompanion data) {
+    return LocalShift(
+      id: data.id.present ? data.id.value : this.id,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      startSent: data.startSent.present ? data.startSent.value : this.startSent,
+      endSent: data.endSent.present ? data.endSent.value : this.endSent,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalShift(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('startSent: $startSent, ')
+          ..write('endSent: $endSent')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, startedAt, endedAt, startSent, endSent);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalShift &&
+          other.id == this.id &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.startSent == this.startSent &&
+          other.endSent == this.endSent);
+}
+
+class ShiftsCompanion extends UpdateCompanion<LocalShift> {
+  final Value<String> id;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> endedAt;
+  final Value<bool> startSent;
+  final Value<bool> endSent;
+  final Value<int> rowid;
+  const ShiftsCompanion({
+    this.id = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.startSent = const Value.absent(),
+    this.endSent = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ShiftsCompanion.insert({
+    required String id,
+    required DateTime startedAt,
+    this.endedAt = const Value.absent(),
+    this.startSent = const Value.absent(),
+    this.endSent = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       startedAt = Value(startedAt);
+  static Insertable<LocalShift> custom({
+    Expression<String>? id,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? endedAt,
+    Expression<bool>? startSent,
+    Expression<bool>? endSent,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (startSent != null) 'start_sent': startSent,
+      if (endSent != null) 'end_sent': endSent,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ShiftsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? endedAt,
+    Value<bool>? startSent,
+    Value<bool>? endSent,
+    Value<int>? rowid,
+  }) {
+    return ShiftsCompanion(
+      id: id ?? this.id,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      startSent: startSent ?? this.startSent,
+      endSent: endSent ?? this.endSent,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    if (startSent.present) {
+      map['start_sent'] = Variable<bool>(startSent.value);
+    }
+    if (endSent.present) {
+      map['end_sent'] = Variable<bool>(endSent.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShiftsCompanion(')
+          ..write('id: $id, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('startSent: $startSent, ')
+          ..write('endSent: $endSent, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocationPointsTable extends LocationPoints
+    with TableInfo<$LocationPointsTable, LocalPoint> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocationPointsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shiftIdMeta = const VerificationMeta(
+    'shiftId',
+  );
+  @override
+  late final GeneratedColumn<String> shiftId = GeneratedColumn<String>(
+    'shift_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordedAtMeta = const VerificationMeta(
+    'recordedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordedAt = GeneratedColumn<DateTime>(
+    'recorded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lngMeta = const VerificationMeta('lng');
+  @override
+  late final GeneratedColumn<double> lng = GeneratedColumn<double>(
+    'lng',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accuracyMMeta = const VerificationMeta(
+    'accuracyM',
+  );
+  @override
+  late final GeneratedColumn<double> accuracyM = GeneratedColumn<double>(
+    'accuracy_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _speedMpsMeta = const VerificationMeta(
+    'speedMps',
+  );
+  @override
+  late final GeneratedColumn<double> speedMps = GeneratedColumn<double>(
+    'speed_mps',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _batteryPctMeta = const VerificationMeta(
+    'batteryPct',
+  );
+  @override
+  late final GeneratedColumn<int> batteryPct = GeneratedColumn<int>(
+    'battery_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isMockedMeta = const VerificationMeta(
+    'isMocked',
+  );
+  @override
+  late final GeneratedColumn<bool> isMocked = GeneratedColumn<bool>(
+    'is_mocked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_mocked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shiftId,
+    recordedAt,
+    lat,
+    lng,
+    accuracyM,
+    speedMps,
+    batteryPct,
+    isMocked,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'location_points';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalPoint> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('shift_id')) {
+      context.handle(
+        _shiftIdMeta,
+        shiftId.isAcceptableOrUnknown(data['shift_id']!, _shiftIdMeta),
+      );
+    }
+    if (data.containsKey('recorded_at')) {
+      context.handle(
+        _recordedAtMeta,
+        recordedAt.isAcceptableOrUnknown(data['recorded_at']!, _recordedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedAtMeta);
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latMeta);
+    }
+    if (data.containsKey('lng')) {
+      context.handle(
+        _lngMeta,
+        lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lngMeta);
+    }
+    if (data.containsKey('accuracy_m')) {
+      context.handle(
+        _accuracyMMeta,
+        accuracyM.isAcceptableOrUnknown(data['accuracy_m']!, _accuracyMMeta),
+      );
+    }
+    if (data.containsKey('speed_mps')) {
+      context.handle(
+        _speedMpsMeta,
+        speedMps.isAcceptableOrUnknown(data['speed_mps']!, _speedMpsMeta),
+      );
+    }
+    if (data.containsKey('battery_pct')) {
+      context.handle(
+        _batteryPctMeta,
+        batteryPct.isAcceptableOrUnknown(data['battery_pct']!, _batteryPctMeta),
+      );
+    }
+    if (data.containsKey('is_mocked')) {
+      context.handle(
+        _isMockedMeta,
+        isMocked.isAcceptableOrUnknown(data['is_mocked']!, _isMockedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPoint map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPoint(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      shiftId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shift_id'],
+      ),
+      recordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recorded_at'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      )!,
+      accuracyM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}accuracy_m'],
+      ),
+      speedMps: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}speed_mps'],
+      ),
+      batteryPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}battery_pct'],
+      ),
+      isMocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_mocked'],
+      )!,
+    );
+  }
+
+  @override
+  $LocationPointsTable createAlias(String alias) {
+    return $LocationPointsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPoint extends DataClass implements Insertable<LocalPoint> {
+  final String id;
+  final String? shiftId;
+  final DateTime recordedAt;
+  final double lat;
+  final double lng;
+  final double? accuracyM;
+  final double? speedMps;
+  final int? batteryPct;
+  final bool isMocked;
+  const LocalPoint({
+    required this.id,
+    this.shiftId,
+    required this.recordedAt,
+    required this.lat,
+    required this.lng,
+    this.accuracyM,
+    this.speedMps,
+    this.batteryPct,
+    required this.isMocked,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || shiftId != null) {
+      map['shift_id'] = Variable<String>(shiftId);
+    }
+    map['recorded_at'] = Variable<DateTime>(recordedAt);
+    map['lat'] = Variable<double>(lat);
+    map['lng'] = Variable<double>(lng);
+    if (!nullToAbsent || accuracyM != null) {
+      map['accuracy_m'] = Variable<double>(accuracyM);
+    }
+    if (!nullToAbsent || speedMps != null) {
+      map['speed_mps'] = Variable<double>(speedMps);
+    }
+    if (!nullToAbsent || batteryPct != null) {
+      map['battery_pct'] = Variable<int>(batteryPct);
+    }
+    map['is_mocked'] = Variable<bool>(isMocked);
+    return map;
+  }
+
+  LocationPointsCompanion toCompanion(bool nullToAbsent) {
+    return LocationPointsCompanion(
+      id: Value(id),
+      shiftId: shiftId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shiftId),
+      recordedAt: Value(recordedAt),
+      lat: Value(lat),
+      lng: Value(lng),
+      accuracyM: accuracyM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accuracyM),
+      speedMps: speedMps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(speedMps),
+      batteryPct: batteryPct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batteryPct),
+      isMocked: Value(isMocked),
+    );
+  }
+
+  factory LocalPoint.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPoint(
+      id: serializer.fromJson<String>(json['id']),
+      shiftId: serializer.fromJson<String?>(json['shiftId']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lng: serializer.fromJson<double>(json['lng']),
+      accuracyM: serializer.fromJson<double?>(json['accuracyM']),
+      speedMps: serializer.fromJson<double?>(json['speedMps']),
+      batteryPct: serializer.fromJson<int?>(json['batteryPct']),
+      isMocked: serializer.fromJson<bool>(json['isMocked']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'shiftId': serializer.toJson<String?>(shiftId),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+      'lat': serializer.toJson<double>(lat),
+      'lng': serializer.toJson<double>(lng),
+      'accuracyM': serializer.toJson<double?>(accuracyM),
+      'speedMps': serializer.toJson<double?>(speedMps),
+      'batteryPct': serializer.toJson<int?>(batteryPct),
+      'isMocked': serializer.toJson<bool>(isMocked),
+    };
+  }
+
+  LocalPoint copyWith({
+    String? id,
+    Value<String?> shiftId = const Value.absent(),
+    DateTime? recordedAt,
+    double? lat,
+    double? lng,
+    Value<double?> accuracyM = const Value.absent(),
+    Value<double?> speedMps = const Value.absent(),
+    Value<int?> batteryPct = const Value.absent(),
+    bool? isMocked,
+  }) => LocalPoint(
+    id: id ?? this.id,
+    shiftId: shiftId.present ? shiftId.value : this.shiftId,
+    recordedAt: recordedAt ?? this.recordedAt,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    accuracyM: accuracyM.present ? accuracyM.value : this.accuracyM,
+    speedMps: speedMps.present ? speedMps.value : this.speedMps,
+    batteryPct: batteryPct.present ? batteryPct.value : this.batteryPct,
+    isMocked: isMocked ?? this.isMocked,
+  );
+  LocalPoint copyWithCompanion(LocationPointsCompanion data) {
+    return LocalPoint(
+      id: data.id.present ? data.id.value : this.id,
+      shiftId: data.shiftId.present ? data.shiftId.value : this.shiftId,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      accuracyM: data.accuracyM.present ? data.accuracyM.value : this.accuracyM,
+      speedMps: data.speedMps.present ? data.speedMps.value : this.speedMps,
+      batteryPct: data.batteryPct.present
+          ? data.batteryPct.value
+          : this.batteryPct,
+      isMocked: data.isMocked.present ? data.isMocked.value : this.isMocked,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPoint(')
+          ..write('id: $id, ')
+          ..write('shiftId: $shiftId, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('accuracyM: $accuracyM, ')
+          ..write('speedMps: $speedMps, ')
+          ..write('batteryPct: $batteryPct, ')
+          ..write('isMocked: $isMocked')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    shiftId,
+    recordedAt,
+    lat,
+    lng,
+    accuracyM,
+    speedMps,
+    batteryPct,
+    isMocked,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPoint &&
+          other.id == this.id &&
+          other.shiftId == this.shiftId &&
+          other.recordedAt == this.recordedAt &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.accuracyM == this.accuracyM &&
+          other.speedMps == this.speedMps &&
+          other.batteryPct == this.batteryPct &&
+          other.isMocked == this.isMocked);
+}
+
+class LocationPointsCompanion extends UpdateCompanion<LocalPoint> {
+  final Value<String> id;
+  final Value<String?> shiftId;
+  final Value<DateTime> recordedAt;
+  final Value<double> lat;
+  final Value<double> lng;
+  final Value<double?> accuracyM;
+  final Value<double?> speedMps;
+  final Value<int?> batteryPct;
+  final Value<bool> isMocked;
+  final Value<int> rowid;
+  const LocationPointsCompanion({
+    this.id = const Value.absent(),
+    this.shiftId = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.accuracyM = const Value.absent(),
+    this.speedMps = const Value.absent(),
+    this.batteryPct = const Value.absent(),
+    this.isMocked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocationPointsCompanion.insert({
+    required String id,
+    this.shiftId = const Value.absent(),
+    required DateTime recordedAt,
+    required double lat,
+    required double lng,
+    this.accuracyM = const Value.absent(),
+    this.speedMps = const Value.absent(),
+    this.batteryPct = const Value.absent(),
+    this.isMocked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       recordedAt = Value(recordedAt),
+       lat = Value(lat),
+       lng = Value(lng);
+  static Insertable<LocalPoint> custom({
+    Expression<String>? id,
+    Expression<String>? shiftId,
+    Expression<DateTime>? recordedAt,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<double>? accuracyM,
+    Expression<double>? speedMps,
+    Expression<int>? batteryPct,
+    Expression<bool>? isMocked,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shiftId != null) 'shift_id': shiftId,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (accuracyM != null) 'accuracy_m': accuracyM,
+      if (speedMps != null) 'speed_mps': speedMps,
+      if (batteryPct != null) 'battery_pct': batteryPct,
+      if (isMocked != null) 'is_mocked': isMocked,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocationPointsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? shiftId,
+    Value<DateTime>? recordedAt,
+    Value<double>? lat,
+    Value<double>? lng,
+    Value<double?>? accuracyM,
+    Value<double?>? speedMps,
+    Value<int?>? batteryPct,
+    Value<bool>? isMocked,
+    Value<int>? rowid,
+  }) {
+    return LocationPointsCompanion(
+      id: id ?? this.id,
+      shiftId: shiftId ?? this.shiftId,
+      recordedAt: recordedAt ?? this.recordedAt,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      accuracyM: accuracyM ?? this.accuracyM,
+      speedMps: speedMps ?? this.speedMps,
+      batteryPct: batteryPct ?? this.batteryPct,
+      isMocked: isMocked ?? this.isMocked,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (shiftId.present) {
+      map['shift_id'] = Variable<String>(shiftId.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<DateTime>(recordedAt.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (accuracyM.present) {
+      map['accuracy_m'] = Variable<double>(accuracyM.value);
+    }
+    if (speedMps.present) {
+      map['speed_mps'] = Variable<double>(speedMps.value);
+    }
+    if (batteryPct.present) {
+      map['battery_pct'] = Variable<int>(batteryPct.value);
+    }
+    if (isMocked.present) {
+      map['is_mocked'] = Variable<bool>(isMocked.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocationPointsCompanion(')
+          ..write('id: $id, ')
+          ..write('shiftId: $shiftId, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('accuracyM: $accuracyM, ')
+          ..write('speedMps: $speedMps, ')
+          ..write('batteryPct: $batteryPct, ')
+          ..write('isMocked: $isMocked, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TrackingEventsTable extends TrackingEvents
+    with TableInfo<$TrackingEventsTable, LocalTrackingEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrackingEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailJsonMeta = const VerificationMeta(
+    'detailJson',
+  );
+  @override
+  late final GeneratedColumn<String> detailJson = GeneratedColumn<String>(
+    'detail_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, occurredAt, detailJson];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tracking_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalTrackingEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('detail_json')) {
+      context.handle(
+        _detailJsonMeta,
+        detailJson.isAcceptableOrUnknown(data['detail_json']!, _detailJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalTrackingEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalTrackingEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      detailJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail_json'],
+      ),
+    );
+  }
+
+  @override
+  $TrackingEventsTable createAlias(String alias) {
+    return $TrackingEventsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalTrackingEvent extends DataClass
+    implements Insertable<LocalTrackingEvent> {
+  final String id;
+  final String kind;
+  final DateTime occurredAt;
+  final String? detailJson;
+  const LocalTrackingEvent({
+    required this.id,
+    required this.kind,
+    required this.occurredAt,
+    this.detailJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    if (!nullToAbsent || detailJson != null) {
+      map['detail_json'] = Variable<String>(detailJson);
+    }
+    return map;
+  }
+
+  TrackingEventsCompanion toCompanion(bool nullToAbsent) {
+    return TrackingEventsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      occurredAt: Value(occurredAt),
+      detailJson: detailJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detailJson),
+    );
+  }
+
+  factory LocalTrackingEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalTrackingEvent(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      detailJson: serializer.fromJson<String?>(json['detailJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'detailJson': serializer.toJson<String?>(detailJson),
+    };
+  }
+
+  LocalTrackingEvent copyWith({
+    String? id,
+    String? kind,
+    DateTime? occurredAt,
+    Value<String?> detailJson = const Value.absent(),
+  }) => LocalTrackingEvent(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    occurredAt: occurredAt ?? this.occurredAt,
+    detailJson: detailJson.present ? detailJson.value : this.detailJson,
+  );
+  LocalTrackingEvent copyWithCompanion(TrackingEventsCompanion data) {
+    return LocalTrackingEvent(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      detailJson: data.detailJson.present
+          ? data.detailJson.value
+          : this.detailJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTrackingEvent(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('detailJson: $detailJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, occurredAt, detailJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalTrackingEvent &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.occurredAt == this.occurredAt &&
+          other.detailJson == this.detailJson);
+}
+
+class TrackingEventsCompanion extends UpdateCompanion<LocalTrackingEvent> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<DateTime> occurredAt;
+  final Value<String?> detailJson;
+  final Value<int> rowid;
+  const TrackingEventsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.detailJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrackingEventsCompanion.insert({
+    required String id,
+    required String kind,
+    required DateTime occurredAt,
+    this.detailJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       occurredAt = Value(occurredAt);
+  static Insertable<LocalTrackingEvent> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<DateTime>? occurredAt,
+    Expression<String>? detailJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (detailJson != null) 'detail_json': detailJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrackingEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<DateTime>? occurredAt,
+    Value<String?>? detailJson,
+    Value<int>? rowid,
+  }) {
+    return TrackingEventsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      occurredAt: occurredAt ?? this.occurredAt,
+      detailJson: detailJson ?? this.detailJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (detailJson.present) {
+      map['detail_json'] = Variable<String>(detailJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackingEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('detailJson: $detailJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LocalDb extends GeneratedDatabase {
   _$LocalDb(QueryExecutor e) : super(e);
   $LocalDbManager get managers => $LocalDbManager(this);
@@ -6239,6 +7482,9 @@ abstract class _$LocalDb extends GeneratedDatabase {
   late final $SettingsTable settings = $SettingsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $KvTable kv = $KvTable(this);
+  late final $ShiftsTable shifts = $ShiftsTable(this);
+  late final $LocationPointsTable locationPoints = $LocationPointsTable(this);
+  late final $TrackingEventsTable trackingEvents = $TrackingEventsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6255,6 +7501,9 @@ abstract class _$LocalDb extends GeneratedDatabase {
     settings,
     outbox,
     kv,
+    shifts,
+    locationPoints,
+    trackingEvents,
   ];
 }
 
@@ -9339,6 +10588,685 @@ typedef $$KvTableProcessedTableManager =
       KvEntry,
       PrefetchHooks Function()
     >;
+typedef $$ShiftsTableCreateCompanionBuilder = ShiftsCompanion Function({
+  required String id,
+  required DateTime startedAt,
+  Value<DateTime?> endedAt,
+  Value<bool> startSent,
+  Value<bool> endSent,
+  Value<int> rowid,
+});
+typedef $$ShiftsTableUpdateCompanionBuilder = ShiftsCompanion Function({
+  Value<String> id,
+  Value<DateTime> startedAt,
+  Value<DateTime?> endedAt,
+  Value<bool> startSent,
+  Value<bool> endSent,
+  Value<int> rowid,
+});
+
+class $$ShiftsTableFilterComposer extends Composer<_$LocalDb, $ShiftsTable> {
+  $$ShiftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get startSent => $composableBuilder(
+    column: $table.startSent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get endSent => $composableBuilder(
+    column: $table.endSent,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ShiftsTableOrderingComposer extends Composer<_$LocalDb, $ShiftsTable> {
+  $$ShiftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get startSent => $composableBuilder(
+    column: $table.startSent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get endSent => $composableBuilder(
+    column: $table.endSent,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ShiftsTableAnnotationComposer
+    extends Composer<_$LocalDb, $ShiftsTable> {
+  $$ShiftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get startSent =>
+      $composableBuilder(column: $table.startSent, builder: (column) => column);
+
+  GeneratedColumn<bool> get endSent =>
+      $composableBuilder(column: $table.endSent, builder: (column) => column);
+}
+
+class $$ShiftsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDb,
+          $ShiftsTable,
+          LocalShift,
+          $$ShiftsTableFilterComposer,
+          $$ShiftsTableOrderingComposer,
+          $$ShiftsTableAnnotationComposer,
+          $$ShiftsTableCreateCompanionBuilder,
+          $$ShiftsTableUpdateCompanionBuilder,
+          (LocalShift, BaseReferences<_$LocalDb, $ShiftsTable, LocalShift>),
+          LocalShift,
+          PrefetchHooks Function()
+        > {
+  $$ShiftsTableTableManager(_$LocalDb db, $ShiftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ShiftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ShiftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ShiftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+                Value<bool> startSent = const Value.absent(),
+                Value<bool> endSent = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ShiftsCompanion(
+                id: id,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                startSent: startSent,
+                endSent: endSent,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime startedAt,
+                Value<DateTime?> endedAt = const Value.absent(),
+                Value<bool> startSent = const Value.absent(),
+                Value<bool> endSent = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ShiftsCompanion.insert(
+                id: id,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                startSent: startSent,
+                endSent: endSent,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ShiftsTable, LocalShift>(table),
+                  BaseReferences<_$LocalDb, $ShiftsTable, LocalShift>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ShiftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDb,
+      $ShiftsTable,
+      LocalShift,
+      $$ShiftsTableFilterComposer,
+      $$ShiftsTableOrderingComposer,
+      $$ShiftsTableAnnotationComposer,
+      $$ShiftsTableCreateCompanionBuilder,
+      $$ShiftsTableUpdateCompanionBuilder,
+      (LocalShift, BaseReferences<_$LocalDb, $ShiftsTable, LocalShift>),
+      LocalShift,
+      PrefetchHooks Function()
+    >;
+typedef $$LocationPointsTableCreateCompanionBuilder =
+    LocationPointsCompanion Function({
+      required String id,
+      Value<String?> shiftId,
+      required DateTime recordedAt,
+      required double lat,
+      required double lng,
+      Value<double?> accuracyM,
+      Value<double?> speedMps,
+      Value<int?> batteryPct,
+      Value<bool> isMocked,
+      Value<int> rowid,
+    });
+typedef $$LocationPointsTableUpdateCompanionBuilder =
+    LocationPointsCompanion Function({
+      Value<String> id,
+      Value<String?> shiftId,
+      Value<DateTime> recordedAt,
+      Value<double> lat,
+      Value<double> lng,
+      Value<double?> accuracyM,
+      Value<double?> speedMps,
+      Value<int?> batteryPct,
+      Value<bool> isMocked,
+      Value<int> rowid,
+    });
+
+class $$LocationPointsTableFilterComposer
+    extends Composer<_$LocalDb, $LocationPointsTable> {
+  $$LocationPointsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shiftId => $composableBuilder(
+    column: $table.shiftId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get accuracyM => $composableBuilder(
+    column: $table.accuracyM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get speedMps => $composableBuilder(
+    column: $table.speedMps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get batteryPct => $composableBuilder(
+    column: $table.batteryPct,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isMocked => $composableBuilder(
+    column: $table.isMocked,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocationPointsTableOrderingComposer
+    extends Composer<_$LocalDb, $LocationPointsTable> {
+  $$LocationPointsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shiftId => $composableBuilder(
+    column: $table.shiftId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get accuracyM => $composableBuilder(
+    column: $table.accuracyM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get speedMps => $composableBuilder(
+    column: $table.speedMps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get batteryPct => $composableBuilder(
+    column: $table.batteryPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isMocked => $composableBuilder(
+    column: $table.isMocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocationPointsTableAnnotationComposer
+    extends Composer<_$LocalDb, $LocationPointsTable> {
+  $$LocationPointsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get shiftId =>
+      $composableBuilder(column: $table.shiftId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lng =>
+      $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<double> get accuracyM =>
+      $composableBuilder(column: $table.accuracyM, builder: (column) => column);
+
+  GeneratedColumn<double> get speedMps =>
+      $composableBuilder(column: $table.speedMps, builder: (column) => column);
+
+  GeneratedColumn<int> get batteryPct => $composableBuilder(
+    column: $table.batteryPct,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isMocked =>
+      $composableBuilder(column: $table.isMocked, builder: (column) => column);
+}
+
+class $$LocationPointsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDb,
+          $LocationPointsTable,
+          LocalPoint,
+          $$LocationPointsTableFilterComposer,
+          $$LocationPointsTableOrderingComposer,
+          $$LocationPointsTableAnnotationComposer,
+          $$LocationPointsTableCreateCompanionBuilder,
+          $$LocationPointsTableUpdateCompanionBuilder,
+          (
+            LocalPoint,
+            BaseReferences<_$LocalDb, $LocationPointsTable, LocalPoint>,
+          ),
+          LocalPoint,
+          PrefetchHooks Function()
+        > {
+  $$LocationPointsTableTableManager(_$LocalDb db, $LocationPointsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocationPointsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocationPointsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocationPointsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> shiftId = const Value.absent(),
+                Value<DateTime> recordedAt = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lng = const Value.absent(),
+                Value<double?> accuracyM = const Value.absent(),
+                Value<double?> speedMps = const Value.absent(),
+                Value<int?> batteryPct = const Value.absent(),
+                Value<bool> isMocked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocationPointsCompanion(
+                id: id,
+                shiftId: shiftId,
+                recordedAt: recordedAt,
+                lat: lat,
+                lng: lng,
+                accuracyM: accuracyM,
+                speedMps: speedMps,
+                batteryPct: batteryPct,
+                isMocked: isMocked,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> shiftId = const Value.absent(),
+                required DateTime recordedAt,
+                required double lat,
+                required double lng,
+                Value<double?> accuracyM = const Value.absent(),
+                Value<double?> speedMps = const Value.absent(),
+                Value<int?> batteryPct = const Value.absent(),
+                Value<bool> isMocked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocationPointsCompanion.insert(
+                id: id,
+                shiftId: shiftId,
+                recordedAt: recordedAt,
+                lat: lat,
+                lng: lng,
+                accuracyM: accuracyM,
+                speedMps: speedMps,
+                batteryPct: batteryPct,
+                isMocked: isMocked,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocationPointsTable, LocalPoint>(table),
+                  BaseReferences<_$LocalDb, $LocationPointsTable, LocalPoint>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocationPointsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDb,
+      $LocationPointsTable,
+      LocalPoint,
+      $$LocationPointsTableFilterComposer,
+      $$LocationPointsTableOrderingComposer,
+      $$LocationPointsTableAnnotationComposer,
+      $$LocationPointsTableCreateCompanionBuilder,
+      $$LocationPointsTableUpdateCompanionBuilder,
+      (LocalPoint, BaseReferences<_$LocalDb, $LocationPointsTable, LocalPoint>),
+      LocalPoint,
+      PrefetchHooks Function()
+    >;
+typedef $$TrackingEventsTableCreateCompanionBuilder =
+    TrackingEventsCompanion Function({
+      required String id,
+      required String kind,
+      required DateTime occurredAt,
+      Value<String?> detailJson,
+      Value<int> rowid,
+    });
+typedef $$TrackingEventsTableUpdateCompanionBuilder =
+    TrackingEventsCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<DateTime> occurredAt,
+      Value<String?> detailJson,
+      Value<int> rowid,
+    });
+
+class $$TrackingEventsTableFilterComposer
+    extends Composer<_$LocalDb, $TrackingEventsTable> {
+  $$TrackingEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detailJson => $composableBuilder(
+    column: $table.detailJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TrackingEventsTableOrderingComposer
+    extends Composer<_$LocalDb, $TrackingEventsTable> {
+  $$TrackingEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detailJson => $composableBuilder(
+    column: $table.detailJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TrackingEventsTableAnnotationComposer
+    extends Composer<_$LocalDb, $TrackingEventsTable> {
+  $$TrackingEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get detailJson => $composableBuilder(
+    column: $table.detailJson,
+    builder: (column) => column,
+  );
+}
+
+class $$TrackingEventsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDb,
+          $TrackingEventsTable,
+          LocalTrackingEvent,
+          $$TrackingEventsTableFilterComposer,
+          $$TrackingEventsTableOrderingComposer,
+          $$TrackingEventsTableAnnotationComposer,
+          $$TrackingEventsTableCreateCompanionBuilder,
+          $$TrackingEventsTableUpdateCompanionBuilder,
+          (
+            LocalTrackingEvent,
+            BaseReferences<_$LocalDb, $TrackingEventsTable, LocalTrackingEvent>,
+          ),
+          LocalTrackingEvent,
+          PrefetchHooks Function()
+        > {
+  $$TrackingEventsTableTableManager(_$LocalDb db, $TrackingEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrackingEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrackingEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrackingEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<String?> detailJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackingEventsCompanion(
+                id: id,
+                kind: kind,
+                occurredAt: occurredAt,
+                detailJson: detailJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                required DateTime occurredAt,
+                Value<String?> detailJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackingEventsCompanion.insert(
+                id: id,
+                kind: kind,
+                occurredAt: occurredAt,
+                detailJson: detailJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TrackingEventsTable, LocalTrackingEvent>(table),
+                  BaseReferences<
+                    _$LocalDb,
+                    $TrackingEventsTable,
+                    LocalTrackingEvent
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TrackingEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDb,
+      $TrackingEventsTable,
+      LocalTrackingEvent,
+      $$TrackingEventsTableFilterComposer,
+      $$TrackingEventsTableOrderingComposer,
+      $$TrackingEventsTableAnnotationComposer,
+      $$TrackingEventsTableCreateCompanionBuilder,
+      $$TrackingEventsTableUpdateCompanionBuilder,
+      (
+        LocalTrackingEvent,
+        BaseReferences<_$LocalDb, $TrackingEventsTable, LocalTrackingEvent>,
+      ),
+      LocalTrackingEvent,
+      PrefetchHooks Function()
+    >;
 
 class $LocalDbManager {
   final _$LocalDb _db;
@@ -9364,4 +11292,10 @@ class $LocalDbManager {
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$KvTableTableManager get kv => $$KvTableTableManager(_db, _db.kv);
+  $$ShiftsTableTableManager get shifts =>
+      $$ShiftsTableTableManager(_db, _db.shifts);
+  $$LocationPointsTableTableManager get locationPoints =>
+      $$LocationPointsTableTableManager(_db, _db.locationPoints);
+  $$TrackingEventsTableTableManager get trackingEvents =>
+      $$TrackingEventsTableTableManager(_db, _db.trackingEvents);
 }

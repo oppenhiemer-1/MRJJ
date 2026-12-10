@@ -188,15 +188,67 @@ class Kv extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Stores, StoreContacts, Visits, Photos, Tasks, Targets, LookupOptions, Territories, Settings, Outbox, Kv])
+/// The rep's shifts (plan section 9). Not part of pull sync: uploaded to /shifts/start and /shifts/:id/end.
+@DataClassName('LocalShift')
+class Shifts extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get startedAt => dateTime().named('started_at')();
+  DateTimeColumn get endedAt => dateTime().named('ended_at').nullable()();
+  BoolColumn get startSent => boolean().named('start_sent').withDefault(const Constant(false))();
+  BoolColumn get endSent => boolean().named('end_sent').withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Tracking points waiting for upload; deleted once the server confirms (plan section 9).
+@DataClassName('LocalPoint')
+class LocationPoints extends Table {
+  TextColumn get id => text()();
+  TextColumn get shiftId => text().named('shift_id').nullable()();
+  DateTimeColumn get recordedAt => dateTime().named('recorded_at')();
+  RealColumn get lat => real()();
+  RealColumn get lng => real()();
+  RealColumn get accuracyM => real().named('accuracy_m').nullable()();
+  RealColumn get speedMps => real().named('speed_mps').nullable()();
+  IntColumn get batteryPct => integer().named('battery_pct').nullable()();
+  BoolColumn get isMocked => boolean().named('is_mocked').withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Location services off, permission downgraded, mocked location; uploaded to /tracking-events.
+@DataClassName('LocalTrackingEvent')
+class TrackingEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  DateTimeColumn get occurredAt => dateTime().named('occurred_at')();
+  TextColumn get detailJson => text().named('detail_json').nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [
+  Stores, StoreContacts, Visits, Photos, Tasks, Targets, LookupOptions, Territories, Settings, Outbox, Kv,
+  Shifts, LocationPoints, TrackingEvents,
+])
 class LocalDb extends _$LocalDb {
   LocalDb([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'mrj'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(shifts);
+            await m.createTable(locationPoints);
+            await m.createTable(trackingEvents);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
           // A rep holds thousands of stores, visits and photos; without these every store list,

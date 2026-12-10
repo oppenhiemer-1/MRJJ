@@ -8,6 +8,8 @@ import '../../core/theme/brand_tokens.dart';
 import '../../data/local/local_db.dart';
 import 'rep_providers.dart';
 import 'rep_shell.dart';
+import 'tracking/shift_tracker.dart';
+import 'tracking/tracking_disclosure_screen.dart';
 import 'widgets/rep_ui.dart';
 import 'widgets/task_card.dart';
 
@@ -159,28 +161,53 @@ class _ShiftCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final started = ref.watch(shiftProvider).value;
+    final started = ref.watch(openShiftProvider).value?.startedAt;
     final on = started != null;
+    final status = ref.watch(shiftTrackerProvider);
+    final problem = !on
+        ? null
+        : switch (status) {
+            TrackingStatus.servicesOff => l.repTrackingServicesOff,
+            TrackingStatus.noPermission => l.repTrackingNoPermission,
+            _ => null,
+          };
     return RepCard(
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? BrandTokens.success : BrandTokens.dim)),
-              const SizedBox(width: RepTokens.sm),
-              Text(on ? l.repShiftActive : l.repShiftOff, style: RepText.title()),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? BrandTokens.success : BrandTokens.dim)),
+                const SizedBox(width: RepTokens.sm),
+                Text(on ? l.repShiftActive : l.repShiftOff, style: RepText.title()),
+              ]),
+              const SizedBox(height: RepTokens.xs),
+              Text(on ? l.repShiftSince(context.time(started)) : l.repShiftHint, style: RepText.body()),
             ]),
-            const SizedBox(height: RepTokens.xs),
-            Text(on ? l.repShiftSince(context.time(started)) : l.repShiftHint, style: RepText.body()),
+          ),
+          const SizedBox(width: RepTokens.md),
+          RepButton(
+            label: on ? l.repEndShift : l.repStartShift,
+            expand: false,
+            kind: on ? RepButtonKind.primary : RepButtonKind.success,
+            onPressed: () => on ? endShift(ref) : startShift(context, ref),
+          ),
+        ]),
+        if (problem != null) ...[
+          const SizedBox(height: RepTokens.md),
+          Row(children: [
+            const Icon(Icons.location_off, size: 20, color: BrandTokens.danger),
+            const SizedBox(width: RepTokens.sm),
+            Expanded(child: Text(problem, style: RepText.body(BrandTokens.danger))),
+            TextButton(
+              onPressed: () {
+                final source = ref.read(trackingSourceProvider);
+                status == TrackingStatus.servicesOff ? source.openLocationSettings() : source.openSettings();
+              },
+              child: Text(l.repTrackingFix, style: RepText.label(BrandTokens.yellow)),
+            ),
           ]),
-        ),
-        const SizedBox(width: RepTokens.md),
-        RepButton(
-          label: on ? l.repEndShift : l.repStartShift,
-          expand: false,
-          kind: on ? RepButtonKind.primary : RepButtonKind.success,
-          onPressed: () => setShift(ref.read(repRepositoryProvider), !on),
-        ),
+        ],
       ]),
     );
   }
