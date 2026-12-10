@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { notFound } from '../../lib/errors.js';
 import { writeRow } from '../sync/applyOp.js';
 
-const Platform = z.enum(['ios', 'windows']);
+const Platform = z.enum(['ios', 'windows', 'android']);
 
 export async function appVersionRoutes(app: FastifyInstance) {
   // Public: called before login so outdated clients can be blocked.

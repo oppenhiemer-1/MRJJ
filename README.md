@@ -98,6 +98,8 @@ powershell -ExecutionPolicy Bypass -File app\tool\build_msix.ps1 -ApiBase https:
 `-ApiBase` is passed to the build as `--dart-define=API_BASE=...`; without it the app talks to
 `http://localhost:8080`. The package is written to `dist/MRJ-Admin.msix`. Without a certificate it is unsigned
 (publisher `CN=MRJ`) and installs only with Developer Mode on: `Add-AppxPackage -AllowUnsigned dist\MRJ-Admin.msix`.
+The script also writes `dist/MRJ-Admin-windows.zip`, a portable copy (with the Visual C++ runtime) that runs
+without Developer Mode or installing: unzip and start `mrj.exe`. Unsigned, it shows a SmartScreen warning once.
 
 To sign, pass a code-signing certificate from a trusted CA (Smart App Control ignores self-signed ones):
 
@@ -114,8 +116,11 @@ The signed `app\build\windows\x64\runner\Release\mrj.exe` also runs directly, wh
 
 ### Publishing an update
 
-Upload the new MSIX somewhere reachable, then in Settings → App versions set the Windows *latest* version
-and download URL. Raise *minimum* to force older installs to update.
+Raise `version` in `app/pubspec.yaml` first: the check compares that version name. Copy the installers to
+`/opt/mrj/downloads/` on the server (served at `https://<DOMAIN>/downloads/<file>`), then in Settings → App versions
+set the platform's *latest* version and download URL. Raise *minimum* to force older installs to update.
+The Windows app and the phone app (Android and iPhone cards) both check on start: below *minimum* they are
+blocked with the download button, below *latest* they show a dismissible banner.
 
 ## Phone app (reps)
 

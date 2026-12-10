@@ -10,6 +10,7 @@ import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/providers.dart';
 import 'data/session_store.dart';
+import 'features/admin/shell/version_gate.dart';
 import 'features/rep/lock/app_lock.dart';
 import 'features/rep/tracking/shift_tracker.dart';
 import 'features/rep/widgets/phone_preview.dart';
@@ -53,7 +54,7 @@ class MrjApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: ref.watch(appModeProvider) == AppMode.rep
           ? (_, child) {
-              final app = AppLockGate(child: child!); // phone lock on reopen (plan 10.1)
+              final app = AppLockGate(child: PhoneVersionGate(child: child!)); // phone lock on reopen (plan 10.1), version check (plan 14)
               return Platform.isIOS || Platform.isAndroid ? app : PhonePreview(child: app);
             }
           : null,

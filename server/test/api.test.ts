@@ -206,3 +206,21 @@ describe('report queries', () => {
     expect(t.items[0]).toMatchObject({ achieved: 2, pct: 50 });
   });
 });
+
+describe('app version check (plan 14)', () => {
+  it('answers every platform before sign-in, and only an admin changes it', async () => {
+    for (const platform of ['windows', 'ios', 'android']) {
+      const r = await ctx.app.inject({ method: 'GET', url: `/api/v1/app/version?platform=${platform}` });
+      expect(r.statusCode).toBe(200);
+      expect(r.json().platform).toBe(platform);
+    }
+    expect((await ctx.app.inject({ method: 'GET', url: '/api/v1/app/version?platform=web' })).statusCode).toBe(400);
+
+    const body = { latest: '1.2.0', min_supported: '1.1.0', download_url: 'https://example.com/downloads/MRJ.apk' };
+    const admin = api(ctx.app, (await login(ctx.app, ADMIN.username, ADMIN.password)).body.access_token);
+    const set = await admin.put('/app/version/android', body);
+    expect(set.status).toBe(200);
+    expect(set.body).toMatchObject(body);
+    expect((await api(ctx.app, await token(ctx.app, 'repa')).put('/app/version/android', body)).status).toBe(403);
+  });
+});

@@ -164,3 +164,10 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - Caddy serves `/downloads/` from the host for installers.
 - Checks: server typecheck clean, 65 server tests pass; `flutter analyze` clean.
 - Not done: the phone has no version check (plan 14 says the same check runs on iOS). `app_versions` has rows for `windows` and `ios` only, not `android`.
+
+## Delivery readiness (2026-12-10)
+- Phone version check (plan 14): the phone app asks the server for `android` or `ios` on start. Below the minimum it shows a full-screen block with the download button; below the latest it shows a dismissible banner. Windows Settings → App versions has an Android card (migration 005). Tests: `app/test/version_gate_test.dart` (4) and a server API test for all three platforms and the admin-only update.
+- Windows portable zip from `build_msix.ps1`: unzipped to a fresh folder, `mrj.exe` starts and opens the MRJ window.
+- `docs/handover-ar.md`: Arabic handover for whoever runs the system. It covers the server, where every key and account lives (no secrets), backup and restore, alerts, redeploying, releasing app versions, costs and known limits.
+- The backup service now has the AWS variables, so the README restore commands work as written (before, `aws` failed without credentials).
+- DigitalOcean alerts set up (see DECISIONS).

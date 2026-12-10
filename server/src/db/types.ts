@@ -239,7 +239,7 @@ export interface ProcessedOpsTable {
 }
 
 export interface AppVersionsTable {
-  platform: 'ios' | 'windows';
+  platform: 'ios' | 'windows' | 'android';
   latest: string;
   min_supported: string;
   download_url: string | null;

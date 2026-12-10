@@ -371,7 +371,7 @@ class _LookupFormState extends ConsumerState<_LookupForm> {
 
 final _versionsProvider = FutureProvider.autoDispose<List<AppVersionInfo>>((ref) async {
   final api = ref.watch(adminApiProvider);
-  return Future.wait([api.appVersion('windows'), api.appVersion('ios')]);
+  return Future.wait([api.appVersion('windows'), api.appVersion('android'), api.appVersion('ios')]);
 });
 
 class _Versions extends ConsumerWidget {
@@ -449,7 +449,7 @@ class _VersionCardState extends ConsumerState<_VersionCard> {
       child: Form(
         key: _form,
         child: FormRows(children: [
-          CardHeading(title: widget.v.platform == 'ios' ? l.platformIos : l.platformWindows),
+          CardHeading(title: switch (widget.v.platform) { 'ios' => l.platformIos, 'android' => l.platformAndroid, _ => l.platformWindows }),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: LabeledField(label: l.fieldLatest, child: BrandTextField(controller: _latest, enabled: widget.admin, validator: ver))),
             const SizedBox(width: BrandTokens.s12),
