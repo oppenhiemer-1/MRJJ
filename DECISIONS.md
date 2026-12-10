@@ -116,3 +116,4 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - A disabled account gets its own error at sign-in (403 `account_disabled`) instead of the generic 401, so the app can say so.
 - The phone keeps the store's `review_note` (local schema 3) and shows it on rejected stores, with a "Rejected" list filter.
 - Release builds hide the component gallery button; the route stays for design/capture.ps1.
+- The client's reps use iPhone only (as the plan says); Android will not be used. The APK still builds on push but is no longer maintained or tested; the iOS build check now runs on every app push.
