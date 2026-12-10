@@ -109,5 +109,7 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
   battery, track, distance and events reach the admin endpoints.
 
 ### Not done / blocked
-- Emulator walk with the real APK not run yet: the branch's APK has to be built on GitHub Actions first.
+- Emulator walk with the real APK skipped for now (decided 2026-12-10): it needs this branch's APK from the
+  Android APK workflow (run by hand on the branch). Check then: start a shift, move with `adb emu geo fix`, see the
+  track on the Windows map, end the shift, and confirm "Allow all the time" opens the Android setting.
 - iOS code (AppDelegate channel, Info.plist) is not compiled here; the manual iOS build check has not been run.

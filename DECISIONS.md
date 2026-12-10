@@ -64,7 +64,7 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Tracking events are recorded once per change (location services off, permission lower than before, first mocked fix), only during a shift. Kinds: `location_off`, `permission_downgraded`, `mock_location`.
 - The phone auto-ends a shift at 23:59 device local time (the server does the same in Asia/Baghdad time). Signing out ends the open shift.
 - Battery level comes from a small `mrj/device` platform channel: `battery_plus` cannot be added next to geolocator and connectivity_plus (conflicting `dbus` versions).
-- iOS asks for "Always" natively through the same channel, because geolocator only ever requests "When In Use" when that usage string exists.
+- "Always" is asked natively through the same channel: geolocator only ever requests "When In Use" on iOS, and Android 11+ needs the background permission requested on its own (it opens the setting).
 - Android keeps the Flutter engine cached by the activity, so tracking under the foreground service survives the rep swiping the app away. The Android 13 notification permission is not requested; the foreground service runs without it.
 - Store list chips follow Stitch (all, approved, pending, benchmark); search covers name, address and contact phone. Size, category and last-visited filters are not on the phone yet.
 - The rep store map shows plain pins without clustering (a rep sees only their territories).

@@ -1,7 +1,9 @@
 package iq.mrj.mrj
 
+import android.Manifest
 import android.content.Context
 import android.os.BatteryManager
+import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
@@ -32,7 +34,15 @@ class MainActivity : FlutterActivity() {
                         .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
                     result.success(if (pct in 0..100) pct else null)
                 }
-                "significantChanges", "requestAlways" -> result.success(null) // iOS only
+                // "Allow all the time", asked on its own after "While using the app": Android 11+ ignores
+                // a request that also names the foreground permissions, and opens the setting for this one.
+                "requestAlways" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), BACKGROUND_REQUEST)
+                    }
+                    result.success(null)
+                }
+                "significantChanges" -> result.success(null) // iOS only
                 else -> result.notImplemented()
             }
         }
@@ -40,5 +50,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val ENGINE = "main"
+        const val BACKGROUND_REQUEST = 7301
     }
 }

@@ -33,15 +33,9 @@ class TrackingSource {
   Future<LocationPermission> permission() => Geolocator.checkPermission();
   Future<LocationPermission> requestPermission() => Geolocator.requestPermission();
 
-  /// The second step after "When In Use". Android: geolocator adds the background permission once
-  /// foreground is granted. iOS: geolocator never asks for "Always", so the app does it natively.
-  Future<void> requestAlways() async {
-    if (Platform.isIOS) {
-      await _call<void>('requestAlways');
-    } else {
-      await Geolocator.requestPermission();
-    }
-  }
+  /// The second step after "When In Use", asked natively: geolocator never asks for "Always" on iOS,
+  /// and on Android 11+ the background permission must be requested on its own.
+  Future<void> requestAlways() => _call<void>('requestAlways');
   Future<void> openSettings() => Geolocator.openAppSettings();
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 
