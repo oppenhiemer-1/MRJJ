@@ -132,9 +132,9 @@ form. `docs/test-release.md` walks through every step in Arabic.
 
 1. Once: add the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (the release key;
    keep a backup of it, or installed apps can no longer be updated).
-2. Actions → **Android APK** → **Run workflow**, and put the server address (`https://<DOMAIN>`) in the `server`
-   field. Pushes to `main` that touch `app/` also build, with no server address (the app then starts on
-   `http://localhost:8080` until the tester sets one).
+2. Pushes to `main` that touch `app/` build for the production server (`PROD_SERVER` at the top of
+   `.github/workflows/android-apk.yml`; change it there when the server moves). For another server, Actions →
+   **Android APK** → **Run workflow** and put its address in the `server` field.
 3. Download the **MRJ-android** artifact: a zip with `MRJ-<version>-<build>.apk` for phones.
    **MRJ-android-emulator** is an x86_64 build for a PC emulator only.
 
