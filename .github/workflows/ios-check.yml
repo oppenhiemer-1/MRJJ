@@ -14,7 +14,7 @@ jobs:
   ios:
     # macos-latest (arm64) jobs went unassigned for capacity on 2026-12-10; Intel runners have Xcode 26 too.
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
 
