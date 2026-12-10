@@ -152,7 +152,8 @@ class AdminApi {
       jsonList((await c.get('/stores/map', query: {...f.toQuery(), 'bbox': bbox.map((e) => e.toStringAsFixed(6)).join(','), 'zoom': zoom}))['items'])
           .map(MapPoint.fromJson)
           .toList();
-  Future<Uint8List> photo(String id) => c.bytes('/photos/$id');
+  /// [thumb] asks for the server's small copy (400 px long edge) for tiles.
+  Future<Uint8List> photo(String id, {bool thumb = false}) => c.bytes('/photos/$id', query: thumb ? {'size': 'thumb'} : null);
 
   // --- reps / tracking
   Future<({List<LiveRep> reps, int lostMinutes})> liveReps() async {

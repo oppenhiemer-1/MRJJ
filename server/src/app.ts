@@ -23,6 +23,7 @@ import { appVersionRoutes } from './modules/app_version/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { syncRoutes } from './modules/sync/routes.js';
 import { trackingRoutes } from './modules/tracking/routes.js';
+import { privacyRoutes } from './modules/privacy/routes.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -97,6 +98,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     await deps.db.selectFrom('settings').select('key').limit(1).execute();
     return { ok: true };
   });
+
+  await app.register(privacyRoutes);
 
   await app.register(
     async (api) => {

@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceM, trigramSimilarity } from '../src/lib/geo.js';
 import { decodeCursor, encodeCursor } from '../src/lib/paging.js';
 import { normalizePhone } from '../src/lib/phone.js';
+import { privacyPage } from '../src/modules/privacy/routes.js';
+import { PRIVACY_TEXT } from '../src/modules/privacy/text.js';
 import { acceptedFields, sameValue, stripRestricted } from '../src/modules/sync/merge.js';
 
 describe('phone normalisation (plan 6)', () => {
@@ -63,4 +66,20 @@ describe('keyset cursors', () => {
     expect(decodeCursor(encodeCursor(c))).toEqual(c);
   });
   it('rejects garbage', () => expect(() => decodeCursor('not-a-cursor')).toThrow());
+});
+
+describe('public privacy page (plan 14)', () => {
+  const arb = (lang: string) => {
+    const all = JSON.parse(readFileSync(new URL(`../../app/lib/core/l10n/app_${lang}.arb`, import.meta.url), 'utf8')) as Record<string, string>;
+    return Object.fromEntries(Object.entries(all).filter(([k]) => /^privacy[A-Z]/.test(k)));
+  };
+  it.each(['ar', 'en'] as const)('uses the same %s text as the app', (lang) => expect(PRIVACY_TEXT[lang]).toEqual(arb(lang)));
+  it('renders every section, escaped, with bullets as a list', () => {
+    const html = privacyPage('ar');
+    expect(html).toContain('<html lang="ar" dir="rtl">');
+    for (const [k, v] of Object.entries(PRIVACY_TEXT.ar)) if (k.endsWith('Title')) expect(html).toContain(v);
+    expect(html).toContain('<li>');
+    expect(html).not.toContain('• ');
+    expect(privacyPage('en')).toContain('<html lang="en" dir="ltr">');
+  });
 });

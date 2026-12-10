@@ -61,27 +61,38 @@ function scope(table: PullTable, actor: Actor, territories: string[] | null): Ra
 /**
  * Rows the actor may see with server_seq > since, across all mirrored tables, in seq order.
  * server_seq comes from one global sequence, so a single cursor covers every table.
+ * The page's last seq is found from the seq indexes first, so JSON is built only for the rows returned.
  */
 export async function pull(db: Database, actor: Actor, since: number, limit: number) {
   const territories = await visibleTerritoryIds(db, actor);
+  const where = (table: PullTable) => {
+    const filter = scope(table, actor, territories);
+    return sql`t.server_seq > ${since} ${filter ? sql`and ${filter}` : sql``}`;
+  };
+  const seqs = await sql<{ seq: string }>`
+    select seq from (${sql.join(
+      PULL_TABLES.map((table) => sql`(select t.server_seq as seq from ${sql.table(table)} t where ${where(table)} order by t.server_seq limit ${limit + 1})`),
+      sql` union all `,
+    )}) u
+    order by seq
+    limit ${limit + 1}`.execute(db);
+  const hasMore = seqs.rows.length > limit;
+  if (seqs.rows.length === 0) return { changes: {}, next_seq: since, has_more: false };
+  const nextSeq = Number(seqs.rows[Math.min(limit, seqs.rows.length) - 1]!.seq);
+
   const rows: PulledRow[] = [];
   for (const table of PULL_TABLES) {
-    const filter = scope(table, actor, territories);
     const res = await sql<{ row: Record<string, unknown>; seq: string }>`
       select ${rowJson(table)} as row, t.server_seq as seq
       from ${sql.table(table)} t
-      where t.server_seq > ${since} ${filter ? sql`and ${filter}` : sql``}
-      order by t.server_seq
-      limit ${limit + 1}`.execute(db);
+      where ${where(table)} and t.server_seq <= ${nextSeq}
+      order by t.server_seq`.execute(db);
     for (const r of res.rows) rows.push({ table, seq: Number(r.seq), row: r.row });
   }
   rows.sort((a, b) => a.seq - b.seq);
-  const page = rows.slice(0, limit);
-  const hasMore = rows.length > limit;
-  const nextSeq = page.length > 0 ? page[page.length - 1]!.seq : since;
 
   const changes: Partial<Record<PullTable, Record<string, unknown>[]>> = {};
-  for (const r of page) (changes[r.table] ??= []).push(r.row);
+  for (const r of rows) (changes[r.table] ??= []).push(r.row);
   return { changes, next_seq: nextSeq, has_more: hasMore };
 }
 

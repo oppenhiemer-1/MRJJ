@@ -27,3 +27,6 @@ tools/
 # OS
 Thumbs.db
 .DS_Store
+
+# Installers served from the host at /downloads (never committed)
+downloads/

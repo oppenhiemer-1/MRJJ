@@ -18,6 +18,7 @@ import 'store_forms.dart';
 final storeDetailProvider = FutureProvider.autoDispose.family<StoreDetail, String>((ref, id) => ref.watch(adminApiProvider).store(id));
 
 final photoBytesProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, id) => ref.watch(adminApiProvider).photo(id));
+final photoThumbProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, id) => ref.watch(adminApiProvider).photo(id, thumb: true));
 
 /// Figma Stores frame, detail panel (328 wide): name + close, status pill, photos, store
 /// information, visit history, and approve / reject at the bottom.
@@ -233,15 +234,23 @@ class _Photos extends ConsumerWidget {
               ]),
             ));
           }
-          final bytes = ref.watch(photoBytesProvider(p.id));
+          final bytes = ref.watch(photoThumbProvider(p.id));
           return Tooltip(
             message: kind,
             child: frame(switch (bytes) {
               AsyncData(:final value) => InkWell(
+                  // The tile shows the thumbnail; the full photo loads when opened (the thumbnail stands in meanwhile).
                   onTap: () => showDialog<void>(
                     context: context,
                     barrierColor: BrandTokens.scrim,
-                    builder: (c) => GestureDetector(onTap: () => Navigator.pop(c), child: InteractiveViewer(child: Image.memory(value))),
+                    builder: (c) => GestureDetector(
+                      onTap: () => Navigator.pop(c),
+                      child: Consumer(
+                        builder: (_, ref, _) => InteractiveViewer(
+                          child: Image.memory(ref.watch(photoBytesProvider(p.id)).maybeWhen(data: (b) => b, orElse: () => value), gaplessPlayback: true),
+                        ),
+                      ),
+                    ),
                   ),
                   child: Image.memory(value, fit: BoxFit.cover),
                 ),
