@@ -1149,6 +1149,15 @@
   "repBenchmark": "مميز",
   "repNoStores": "لا توجد متاجر بعد",
   "repNeverVisited": "لم تتم زيارته بعد",
+  "repVisitedWithin": "زُرت خلال آخر {n} يوم",
+  "@repVisitedWithin": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "repNoMatchingStores": "لا توجد متاجر مطابقة",
   "repLastVisit": "آخر زيارة: {ago}",
   "@repLastVisit": {
     "placeholders": {

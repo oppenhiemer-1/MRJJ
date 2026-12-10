@@ -8,6 +8,7 @@ import 'rep_providers.dart';
 import 'widgets/rep_ui.dart';
 
 /// Stitch screen 3: title with map toggle and "+", search, status chips, store cards.
+/// A second chip row adds the plan's size, category and last-visit filters (section 10.3).
 class RepStoresScreen extends ConsumerStatefulWidget {
   const RepStoresScreen({super.key});
 
@@ -16,7 +17,7 @@ class RepStoresScreen extends ConsumerStatefulWidget {
 }
 
 class _RepStoresScreenState extends ConsumerState<RepStoresScreen> {
-  late final _search = TextEditingController(text: ref.read(storeQueryProvider).$1);
+  late final _search = TextEditingController(text: ref.read(storeQueryProvider).text);
 
   @override
   void dispose() {
@@ -24,16 +25,32 @@ class _RepStoresScreenState extends ConsumerState<RepStoresScreen> {
     super.dispose();
   }
 
+  Future<void> _pick<T>(String title, T? selected, List<(T?, String)> options, void Function(T?) set) async {
+    final picked = await showRepPicker<T>(context, title: title, selected: selected, options: options);
+    if (picked != null) set(picked.$1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final filter = ref.watch(storeQueryProvider).$2;
+    final ar = context.isAr;
+    final f = ref.watch(storeQueryProvider);
+    final q = ref.read(storeQueryProvider.notifier);
     final rows = ref.watch(storeListProvider);
     final total = ref.watch(storeCountProvider).value ?? 0;
     final lookups = ref.watch(localLookupsProvider).value ?? const [];
+    final days = (ref.watch(thresholdsProvider).value ?? Thresholds.defaults).staleStoreDays;
 
-    Widget chip(StoreFilter f, String label) =>
-        RepChip(label: label, selected: filter == f, onTap: () => ref.read(storeQueryProvider.notifier).setFilter(f));
+    String visitLabel(VisitFilter v) => switch (v) {
+          VisitFilter.any => l.anyVisit,
+          VisitFilter.recent => l.repVisitedWithin(context.n(days)),
+          VisitFilter.stale => l.staleFilter(context.n(days)),
+          VisitFilter.never => l.repNeverVisited,
+        };
+    List<(String?, String)> options(String kind, String all) => [(null, all), for (final o in lookups.ofKind(kind)) (o.code, ar ? o.labelAr : o.labelEn)];
+    Widget chip(String label, bool selected, VoidCallback onTap) => RepChip(label: label, selected: selected, onTap: onTap);
+    Widget picker(String label, bool selected, VoidCallback onTap) =>
+        RepChip(label: label, selected: selected, onTap: onTap, icon: Icons.keyboard_arrow_down);
 
     return CustomScrollView(slivers: [
       SliverPadding(
@@ -83,13 +100,37 @@ class _RepStoresScreenState extends ConsumerState<RepStoresScreen> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
-              chip(StoreFilter.all, l.repAllCount(context.n(total))),
+              // "All" drops every filter; the others toggle and combine.
+              chip(l.repAllCount(context.n(total)), !f.narrowed, q.clearFilters),
               const SizedBox(width: RepTokens.sm),
-              chip(StoreFilter.approved, l.statusApproved),
+              chip(l.statusApproved, f.status == 'approved', () => q.toggleStatus('approved')),
               const SizedBox(width: RepTokens.sm),
-              chip(StoreFilter.pending, l.statusPending),
+              chip(l.statusPending, f.status == 'pending', () => q.toggleStatus('pending')),
               const SizedBox(width: RepTokens.sm),
-              chip(StoreFilter.benchmark, l.repBenchmark),
+              chip(l.repBenchmark, f.benchmark, q.toggleBenchmark),
+            ]),
+          ),
+          const SizedBox(height: RepTokens.sm),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              picker(
+                f.sizeCode == null ? l.allSizes : lookups.label('store_size', f.sizeCode!, ar),
+                f.sizeCode != null,
+                () => _pick(l.repStoreSize, f.sizeCode, options('store_size', l.allSizes), q.setSize),
+              ),
+              const SizedBox(width: RepTokens.sm),
+              picker(
+                f.categoryCode == null ? l.allCategories : lookups.label('store_category', f.categoryCode!, ar),
+                f.categoryCode != null,
+                () => _pick(l.repCategory, f.categoryCode, options('store_category', l.allCategories), q.setCategory),
+              ),
+              const SizedBox(width: RepTokens.sm),
+              picker(
+                visitLabel(f.visit),
+                f.visit != VisitFilter.any,
+                () => _pick<VisitFilter>(l.colLastVisit, f.visit, [for (final v in VisitFilter.values) (v, visitLabel(v))], (v) => q.setVisit(v ?? VisitFilter.any)),
+              ),
             ]),
           ),
           const SizedBox(height: RepTokens.lg),
@@ -99,7 +140,12 @@ class _RepStoresScreenState extends ConsumerState<RepStoresScreen> {
         loading: () => const SliverToBoxAdapter(child: Center(child: CircularProgressIndicator(color: BrandTokens.yellow))),
         error: (e, _) => SliverToBoxAdapter(child: RepEmpty(text: '$e')),
         data: (list) => list.isEmpty
-            ? SliverToBoxAdapter(child: RepEmpty(text: l.repNoStores, icon: Icons.storefront_outlined))
+            ? SliverToBoxAdapter(
+                child: RepEmpty(
+                  text: f.narrowed || f.text.trim().isNotEmpty ? l.repNoMatchingStores : l.repNoStores,
+                  icon: Icons.storefront_outlined,
+                ),
+              )
             : SliverPadding(
                 padding: const EdgeInsets.fromLTRB(RepTokens.margin, 0, RepTokens.margin, RepTokens.xl),
                 sliver: SliverList.separated(

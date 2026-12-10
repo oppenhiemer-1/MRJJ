@@ -83,6 +83,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
           RepButton(label: l.retry, kind: RepButtonKind.dark, expand: false, onPressed: _demo),
           RepIconButton(icon: Icons.add, primary: true, tooltip: l.repAddStore, onPressed: _demo),
           RepChip(label: l.repBenchmark, selected: _chip, onTap: () => setState(() => _chip = !_chip)),
+          RepChip(
+            label: l.allStatuses,
+            icon: Icons.keyboard_arrow_down,
+            onTap: () => showRepPicker<String>(context, title: l.allStatuses, selected: null, options: [
+              (null, l.allStatuses),
+              for (final s in const ['approved', 'pending', 'rejected']) (s, context.statusLabel(s)),
+            ]),
+          ),
           RepToggle(value: _chip, onChanged: (v) => setState(() => _chip = v)),
           for (final s in const ['approved', 'pending', 'rejected']) RepPill(label: context.statusLabel(s), color: RepPill.forStatus(s)),
           const SizedBox(width: 240, child: RepLiquidBar(value: 0.35)),

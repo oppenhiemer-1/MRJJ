@@ -44,6 +44,7 @@ final localTerritoriesProvider = StreamProvider<List<LocalTerritory>>((ref) {
 /// Server thresholds with the plan's defaults until the first pull (plan section 13).
 class Thresholds {
   const Thresholds(this._m);
+  static const defaults = Thresholds({});
   final Map<String, double> _m;
   double _v(String k, double d) => _m[k] ?? d;
   double get storeAccuracyM => _v('store_gps_accuracy_m', 25);
@@ -51,6 +52,7 @@ class Thresholds {
   double get checkinRadiusM => _v('checkin_radius_m', 100);
   double get pinMaxMoveM => _v('pin_max_move_m', 150);
   double get visitAutoCloseHours => _v('visit_auto_close_hours', 4);
+  int get staleStoreDays => _v('stale_store_days', 30).round();
 }
 
 Thresholds _thresholdsOf(List<LocalSetting> rows) => Thresholds({for (final r in rows) r.key: r.value});
@@ -77,7 +79,19 @@ extension LocalLookupList on List<LocalLookup> {
 
 // ------------------------------------------------------------------ stores
 
-enum StoreFilter { all, approved, pending, benchmark }
+/// Last-visit filter of the store list. N is the server's `stale_store_days` (plan section 13).
+enum VisitFilter {
+  any,
+
+  /// Visited in the last N days.
+  recent,
+
+  /// Not visited in the last N days, never-visited stores included (as the admin's stale filter).
+  stale,
+
+  /// Never visited.
+  never,
+}
 
 class StoreRow {
   const StoreRow(this.store, this.lastVisit);
@@ -85,29 +99,78 @@ class StoreRow {
   final DateTime? lastVisit;
 }
 
-final storeQueryProvider = NotifierProvider<StoreQuery, (String, StoreFilter)>(StoreQuery.new);
+/// What the rep narrowed the store list to (plan section 10.3). Every set field narrows it, and
+/// they all combine with each other and with the search text.
+class StoreFilters {
+  const StoreFilters({this.text = '', this.status, this.benchmark = false, this.sizeCode, this.categoryCode, this.visit = VisitFilter.any});
 
-class StoreQuery extends Notifier<(String, StoreFilter)> {
-  @override
-  (String, StoreFilter) build() => ('', StoreFilter.all);
-  void setText(String q) => state = (q, state.$2);
-  void setFilter(StoreFilter f) => state = (state.$1, f);
+  final String text;
+  final String? status;
+  final bool benchmark;
+  final String? sizeCode;
+  final String? categoryCode;
+  final VisitFilter visit;
+
+  /// Any filter besides the search text.
+  bool get narrowed => status != null || benchmark || sizeCode != null || categoryCode != null || visit != VisitFilter.any;
+
+  StoreFilters copyWith({
+    String? text,
+    String? Function()? status,
+    bool? benchmark,
+    String? Function()? sizeCode,
+    String? Function()? categoryCode,
+    VisitFilter? visit,
+  }) =>
+      StoreFilters(
+        text: text ?? this.text,
+        status: status != null ? status() : this.status,
+        benchmark: benchmark ?? this.benchmark,
+        sizeCode: sizeCode != null ? sizeCode() : this.sizeCode,
+        categoryCode: categoryCode != null ? categoryCode() : this.categoryCode,
+        visit: visit ?? this.visit,
+      );
 }
 
-/// Store list with each store's last visit, filtered by name/phone/address and the chip filter.
-final storeListProvider = StreamProvider<List<StoreRow>>((ref) {
-  final db = ref.watch(localDbProvider);
-  final (q, filter) = ref.watch(storeQueryProvider);
+final storeQueryProvider = NotifierProvider<StoreQuery, StoreFilters>(StoreQuery.new);
+
+class StoreQuery extends Notifier<StoreFilters> {
+  @override
+  StoreFilters build() => const StoreFilters();
+  void setText(String q) => state = state.copyWith(text: q);
+
+  /// Tapping the selected status again clears it.
+  void toggleStatus(String s) => state = state.copyWith(status: () => state.status == s ? null : s);
+  void toggleBenchmark() => state = state.copyWith(benchmark: !state.benchmark);
+  void setSize(String? code) => state = state.copyWith(sizeCode: () => code);
+  void setCategory(String? code) => state = state.copyWith(categoryCode: () => code);
+  void setVisit(VisitFilter v) => state = state.copyWith(visit: v);
+
+  /// Drops every filter but keeps the search text.
+  void clearFilters() => state = StoreFilters(text: state.text);
+}
+
+/// The store list query: newest first, at most 500, each store with its last visit (the second
+/// value; read it from the rows). [staleDays] back from [now] is the "recent" / "stale" cut-off.
+/// Visits are reached through the `visits_store_id` index, so thousands of stores stay cheap.
+(JoinedSelectStatement<HasResultSet, dynamic>, Expression<DateTime>) storeListQuery(LocalDb db, StoreFilters f,
+    {required int staleDays, DateTime? now}) {
   final lastVisit = db.visits.checkInAt.max();
+  final cutoff = (now ?? DateTime.now()).subtract(Duration(days: staleDays));
   final query = db.select(db.stores).join([
     leftOuterJoin(db.visits, db.visits.storeId.equalsExp(db.stores.id) & db.visits.deletedAt.isNull(), useColumns: false),
   ])
     ..addColumns([lastVisit])
     ..where(db.stores.deletedAt.isNull())
-    ..groupBy([db.stores.id])
+    ..groupBy([db.stores.id], having: switch (f.visit) {
+      VisitFilter.any => null,
+      VisitFilter.recent => lastVisit.isBiggerOrEqualValue(cutoff),
+      VisitFilter.stale => lastVisit.isNull() | lastVisit.isSmallerThanValue(cutoff),
+      VisitFilter.never => lastVisit.isNull(),
+    })
     ..orderBy([OrderingTerm.desc(db.stores.updatedAt)])
     ..limit(500);
-  final text = q.trim();
+  final text = f.text.trim();
   if (text.isNotEmpty) {
     final like = '%$text%';
     query.where(db.stores.name.like(like) |
@@ -116,16 +179,19 @@ final storeListProvider = StreamProvider<List<StoreRow>>((ref) {
           ..addColumns([db.storeContacts.id])
           ..where(db.storeContacts.storeId.equalsExp(db.stores.id) & db.storeContacts.phone.like(like))));
   }
-  switch (filter) {
-    case StoreFilter.approved:
-      query.where(db.stores.status.equals('approved'));
-    case StoreFilter.pending:
-      query.where(db.stores.status.equals('pending'));
-    case StoreFilter.benchmark:
-      query.where(db.stores.isBenchmark.equals(true));
-    case StoreFilter.all:
-      break;
-  }
+  if (f.status != null) query.where(db.stores.status.equals(f.status!));
+  if (f.benchmark) query.where(db.stores.isBenchmark.equals(true));
+  if (f.sizeCode != null) query.where(db.stores.sizeCode.equals(f.sizeCode!));
+  if (f.categoryCode != null) query.where(db.stores.categoryCode.equals(f.categoryCode!));
+  return (query, lastVisit);
+}
+
+/// Store list with each store's last visit, narrowed by [storeQueryProvider].
+final storeListProvider = StreamProvider<List<StoreRow>>((ref) {
+  final db = ref.watch(localDbProvider);
+  final f = ref.watch(storeQueryProvider);
+  final days = ref.watch(thresholdsProvider.select((t) => (t.value ?? Thresholds.defaults).staleStoreDays));
+  final (query, lastVisit) = storeListQuery(db, f, staleDays: days);
   return query.watch().map((rows) => [for (final r in rows) StoreRow(r.readTable(db.stores), r.read(lastVisit))]);
 });
 

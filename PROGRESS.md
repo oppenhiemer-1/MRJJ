@@ -90,3 +90,9 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
   500 stores (and its search) instead of the stores around the rep. Tests: `test/rep_field_fixes_test.dart`.
 - Not built yet: server shifts and background tracking (shift is phone-only), manager view, Face ID gate,
   store filters for size, category and last visit.
+
+## Rep store list filters (2026-12-10)
+- Plan 10.3 filters are in: size, category and last visit join the status and benchmark chips on the rep Stores tab (a second chip row; each opens a chip sheet). All filters combine with each other and with the search text; the map's pins are unchanged.
+- "Not visited in N days" and "visited in the last N days" take N from the server's `stale_store_days` (live from the synced settings, 30 until the first pull); see DECISIONS.
+- Rows already showed days since the last visit ("last visit: N days ago" / "not visited yet").
+- Tests: `test/rep_store_filters_test.dart` (every filter alone and combined, search by address and phone, the server setting moving the cut-off, the query plan using the `store_id` indexes, and the pickers on the screen). 32 app tests pass; analyze is clean.

@@ -528,6 +528,8 @@
   "repBenchmark": "Benchmark",
   "repNoStores": "No stores yet",
   "repNeverVisited": "Not visited yet",
+  "repVisitedWithin": "Visited in the last {n} days",
+  "repNoMatchingStores": "No matching stores",
   "repLastVisit": "Last visit: {ago}",
   "repStoreMap": "Store map",
   "repDistanceAway": "{n} m away",

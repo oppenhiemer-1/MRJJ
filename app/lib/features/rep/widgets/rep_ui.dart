@@ -171,9 +171,19 @@ class RepIconButton extends StatelessWidget {
       );
 }
 
-/// Pill chip; [selected] fills it with [selectedColor] (yellow by default).
+/// Pill chip; [selected] fills it with [selectedColor] (yellow by default). An [icon] after the
+/// label marks a chip that opens a picker (e.g. [Icons.keyboard_arrow_down]).
 class RepChip extends StatelessWidget {
-  const RepChip({super.key, required this.label, this.selected = false, this.onTap, this.selectedColor = BrandTokens.yellow, this.color = BrandTokens.ink3, this.expand = false});
+  const RepChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    this.onTap,
+    this.selectedColor = BrandTokens.yellow,
+    this.color = BrandTokens.ink3,
+    this.expand = false,
+    this.icon,
+  });
 
   final String label;
   final bool selected;
@@ -181,23 +191,63 @@ class RepChip extends StatelessWidget {
   final Color selectedColor;
   final Color color;
   final bool expand;
+  final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: RepTokens.motion,
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: RepTokens.lg, vertical: RepTokens.sm),
-          decoration: BoxDecoration(
-            color: selected ? selectedColor : color,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: BrandTokens.line, width: RepTokens.border),
-          ),
-          child: Center(widthFactor: 1, child: Text(label, textAlign: TextAlign.center, style: RepText.label(selected ? BrandTokens.line : BrandTokens.white))),
+  Widget build(BuildContext context) {
+    final fg = selected ? BrandTokens.line : BrandTokens.white;
+    final text = Text(label, textAlign: TextAlign.center, style: RepText.label(fg));
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: RepTokens.motion,
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: EdgeInsetsDirectional.only(start: RepTokens.lg, end: icon == null ? RepTokens.lg : RepTokens.md, top: RepTokens.sm, bottom: RepTokens.sm),
+        decoration: BoxDecoration(
+          color: selected ? selectedColor : color,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: BrandTokens.line, width: RepTokens.border),
         ),
-      );
+        child: Center(
+          widthFactor: 1,
+          child: icon == null
+              ? text
+              : Row(mainAxisSize: MainAxisSize.min, children: [text, const SizedBox(width: RepTokens.xs), Icon(icon, size: 20, color: fg)]),
+        ),
+      ),
+    );
+  }
 }
+
+/// Bottom sheet of chips for picking one value: [options] are (value, label) pairs, the selected
+/// one filled. Returns the pick wrapped in a record (its value may be null, e.g. an "all" option),
+/// or null when the sheet is closed without a pick.
+Future<(T?,)?> showRepPicker<T>(BuildContext context, {required String title, required T? selected, required List<(T?, String)> options}) =>
+    showModalBottomSheet<(T?,)>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      backgroundColor: BrandTokens.ink2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(RepTokens.radiusCard)),
+        side: BorderSide(color: BrandTokens.line, width: RepTokens.border),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(RepTokens.margin, RepTokens.md, RepTokens.margin, RepTokens.xl),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(
+            child: Container(width: 40, height: 4, decoration: BoxDecoration(color: BrandTokens.dim, borderRadius: BorderRadius.circular(999))),
+          ),
+          const SizedBox(height: RepTokens.lg),
+          Text(title, style: RepText.headline()),
+          const SizedBox(height: RepTokens.lg),
+          Wrap(spacing: RepTokens.sm, runSpacing: RepTokens.sm, children: [
+            for (final (value, label) in options)
+              RepChip(label: label, selected: value == selected, onTap: () => Navigator.of(context).pop((value,))),
+          ]),
+        ]),
+      ),
+    );
 
 /// Small status pill: coloured fill, black outline, black text.
 class RepPill extends StatelessWidget {

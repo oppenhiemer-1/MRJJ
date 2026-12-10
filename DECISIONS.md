@@ -74,3 +74,5 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Fastify trusts `X-Forwarded-For` from loopback only, so behind the tunnel the login rate limit applies per tester, not to everyone at once.
 - Android allows plain HTTP only to `10.0.2.2` and `localhost` (a dev server reached from the emulator); everything else is HTTPS.
 - Rep store map shows the 400 stores nearest the map centre (re-queried as the map moves), not the list's search or filter: a territory holds thousands of stores.
+- Rep store list "last visited" filter uses the existing server setting `stale_store_days` (no new setting): "not visited in N days" includes never-visited stores, as the admin's stale filter does; "visited in the last N days" and "never visited" are the other options.
+- Rep store list status and benchmark chips now combine with each other and with size, category and last visit (they were mutually exclusive); "All" clears every filter but keeps the search text. Status chips stay approved and pending, as in the Stitch design (no rejected chip).
