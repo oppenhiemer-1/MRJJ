@@ -112,4 +112,5 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - Emulator walk with the real APK skipped for now (decided 2026-12-10): it needs this branch's APK from the
   Android APK workflow (run by hand on the branch). Check then: start a shift, move with `adb emu geo fix`, see the
   track on the Windows map, end the shift, and confirm "Allow all the time" opens the Android setting.
-- iOS code (AppDelegate channel, Info.plist) is not compiled here; the manual iOS build check has not been run.
+- iOS: the unsigned build check passed on GitHub (run #1 on this branch, commit 4227f3b); background tracking and
+  the "Always" prompt still need a real iPhone (TestFlight).
