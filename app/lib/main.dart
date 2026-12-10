@@ -10,6 +10,7 @@ import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/providers.dart';
 import 'data/session_store.dart';
+import 'features/rep/tracking/shift_tracker.dart';
 import 'features/rep/widgets/phone_preview.dart';
 
 /// Accepts `--route=/stores` (or any app path) to open that screen after sign-in, and `--rep` to run
@@ -20,14 +21,15 @@ Future<void> main(List<String> args) async {
   const flag = '--route=';
   final route = args.where((a) => a.startsWith(flag)).map((a) => a.substring(flag.length)).firstOrNull;
   final server = await SessionStore().server;
-  runApp(ProviderScope(
-    overrides: [
-      if (server != null) savedServerProvider.overrideWithValue(server),
-      if (route != null && route.startsWith('/')) launchRouteProvider.overrideWithValue(route),
-      if (args.contains('--rep')) appModeProvider.overrideWithValue(AppMode.rep),
-    ],
-    child: const MrjApp(),
-  ));
+  final container = ProviderContainer(overrides: [
+    if (server != null) savedServerProvider.overrideWithValue(server),
+    if (route != null && route.startsWith('/')) launchRouteProvider.overrideWithValue(route),
+    if (args.contains('--rep')) appModeProvider.overrideWithValue(AppMode.rep),
+  ]);
+  // Shift tracking runs outside any screen, so it also resumes when the system starts the app in
+  // the background during a shift (plan section 9).
+  if (container.read(appModeProvider) == AppMode.rep) container.listen(shiftTrackerProvider, (_, _) {});
+  runApp(UncontrolledProviderScope(container: container, child: const MrjApp()));
 }
 
 class MrjApp extends ConsumerWidget {

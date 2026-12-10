@@ -10,11 +10,16 @@ import '../../../data/local/rep_repository.dart';
 
 /// One GPS fix.
 class Fix {
-  const Fix(this.lat, this.lng, this.accuracyM, {this.mocked = false});
+  const Fix(this.lat, this.lng, this.accuracyM, {this.mocked = false, this.speedMps, this.at});
+  Fix.of(Position p) : this(p.latitude, p.longitude, p.accuracy, mocked: p.isMocked, speedMps: p.speed, at: p.timestamp);
   final double lat;
   final double lng;
   final double accuracyM;
   final bool mocked;
+  final double? speedMps;
+
+  /// When the fix was taken (tracking); null for one-off fixes.
+  final DateTime? at;
 }
 
 enum LocationProblem { servicesOff, denied, deniedForever }

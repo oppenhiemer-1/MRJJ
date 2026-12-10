@@ -22,6 +22,7 @@ import { reportsRoutes } from './modules/reports/routes.js';
 import { appVersionRoutes } from './modules/app_version/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { syncRoutes } from './modules/sync/routes.js';
+import { trackingRoutes } from './modules/tracking/routes.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -110,6 +111,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await api.register(appVersionRoutes);
       await api.register(settingsRoutes);
       await api.register(syncRoutes);
+      await api.register(trackingRoutes);
     },
     { prefix: '/api/v1' },
   );

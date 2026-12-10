@@ -66,6 +66,12 @@
 	<string>UIStatusBarStyleLightContent</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>يستخدم التطبيق موقعك لتسجيل مواقع المتاجر والتحقق من الزيارات. Your location is used to pin stores and confirm visits.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>أثناء الوردية فقط يسجّل التطبيق موقعك، حتى والشاشة مقفلة، ليرى مشرفك مسار يومك. During your shift only, the app records your location, also with the screen locked, so your supervisor sees the day's route.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>يستخدم التطبيق الكاميرا لتصوير واجهة المتجر والرفوف. The camera is used to photograph storefronts and shelves.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

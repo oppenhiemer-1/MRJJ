@@ -5,6 +5,7 @@ import '../../core/l10n/l10n_ext.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/providers.dart';
 import 'rep_providers.dart';
+import 'tracking/shift_tracker.dart';
 import 'widgets/rep_ui.dart';
 
 /// Stitch screen 12: last sync, drop with pending count, Sync now, counts by type, failed items (plan 10.8).
@@ -107,6 +108,7 @@ class SyncScreen extends ConsumerWidget {
             TextButton(
               onPressed: () async {
                 if (counts.total > 0 && !await _confirmLogout(context, counts.total)) return;
+                await ref.read(trackingStoreProvider).endShift(); // no tracking without a signed-in rep
                 await ref.read(sessionProvider.notifier).logout();
               },
               child: Text(l.logout, style: RepText.label(BrandTokens.danger)),
