@@ -66,6 +66,7 @@ class _AddStoreScreenState extends ConsumerState<AddStoreScreen> {
     final l = context.l;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
+      persist: false, // with an action Flutter keeps it up for good, covering the Next button
       backgroundColor: BrandTokens.ink3,
       content: Text(l.repDraftRestored, style: RepText.label()),
       action: SnackBarAction(label: l.repDiscardDraft, textColor: BrandTokens.yellow, onPressed: _discard),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_map/flutter_map.dart';
@@ -36,17 +37,36 @@ class StoreMapScreen extends ConsumerStatefulWidget {
 class _StoreMapScreenState extends ConsumerState<StoreMapScreen> {
   final _map = MapController();
   LocalStore? _selected;
+  (double, double)? _centre; // pins are the stores nearest this point
+  List<LocalStore> _pins = const [];
+  Timer? _settle;
+  bool _moved = false;
 
   static const _fallback = LatLng(33.3152, 44.3661);
+
+  // ~100 m grid, so small pans don't re-query.
+  static (double, double) _key(LatLng p) => ((p.latitude * 1000).round() / 1000, (p.longitude * 1000).round() / 1000);
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final stores = (ref.watch(storeListProvider).value ?? const []).map((r) => r.store).toList();
     final here = ref.watch(_hereProvider).value;
+    final first = ref.watch(storeListProvider).value?.firstOrNull?.store;
     final lookups = ref.watch(localLookupsProvider).value ?? const [];
-    final points = [for (final s in stores) LatLng(s.lat, s.lng)];
-    final center = here != null ? LatLng(here.lat, here.lng) : (points.isNotEmpty ? points.first : _fallback);
+    final center = here != null ? LatLng(here.lat, here.lng) : (first != null ? LatLng(first.lat, first.lng) : _fallback);
+    _centre ??= _key(center);
+    _pins = ref.watch(mapStoresProvider(_centre!)).value ?? _pins;
+    // The GPS fix often lands after the map is up: go there unless the rep already moved the map.
+    ref.listen(_hereProvider, (_, next) {
+      final f = next.value;
+      if (f != null && !_moved) _map.move(LatLng(f.lat, f.lng), 14);
+    });
     final sel = _selected;
 
     return Scaffold(
@@ -59,14 +79,21 @@ class _StoreMapScreenState extends ConsumerState<StoreMapScreen> {
             initialZoom: 14,
             minZoom: 5,
             maxZoom: 19,
-            initialCameraFit: points.length > 1 && here == null ? CameraFit.coordinates(coordinates: points, padding: const EdgeInsets.all(60)) : null,
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
             onTap: (_, _) => setState(() => _selected = null),
+            onPositionChanged: (camera, hasGesture) {
+              if (hasGesture) _moved = true;
+              _settle?.cancel();
+              _settle = Timer(const Duration(milliseconds: 300), () {
+                final k = _key(camera.center);
+                if (mounted && k != _centre) setState(() => _centre = k);
+              });
+            },
           ),
           children: [
             TileLayer(urlTemplate: Env.tileUrl, userAgentPackageName: Env.userAgentPackage, tileBuilder: darkModeTileBuilder),
             MarkerLayer(markers: [
-              for (final s in stores)
+              for (final s in _pins)
                 Marker(
                   point: LatLng(s.lat, s.lng),
                   width: StorePin.size.width,

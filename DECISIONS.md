@@ -73,3 +73,4 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - Test server: the dev API on this PC behind a Cloudflare quick tunnel (`scripts/start-test-server.cmd`). The tunnel address changes on every start, so the phone sign-in screen has a server address setting stored on the device (build default: `API_BASE`).
 - Fastify trusts `X-Forwarded-For` from loopback only, so behind the tunnel the login rate limit applies per tester, not to everyone at once.
 - Android allows plain HTTP only to `10.0.2.2` and `localhost` (a dev server reached from the emulator); everything else is HTTPS.
+- Rep store map shows the 400 stores nearest the map centre (re-queried as the map moves), not the list's search or filter: a territory holds thousands of stores.

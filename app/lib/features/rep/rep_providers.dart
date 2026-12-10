@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart';
@@ -126,6 +127,20 @@ final storeListProvider = StreamProvider<List<StoreRow>>((ref) {
       break;
   }
   return query.watch().map((rows) => [for (final r in rows) StoreRow(r.readTable(db.stores), r.read(lastVisit))]);
+});
+
+/// Map pins: the stores nearest a (lat, lng) centre. Not the list above: its search, filter and
+/// 500-row cap left most of a territory's thousands of stores off the map.
+final mapStoresProvider = StreamProvider.autoDispose.family<List<LocalStore>, (double, double)>((ref, centre) {
+  final db = ref.watch(localDbProvider);
+  final (lat, lng) = centre;
+  final dLat = db.stores.lat - Variable(lat);
+  final dLng = (db.stores.lng - Variable(lng)) * Variable(math.cos(lat * math.pi / 180));
+  return (db.select(db.stores)
+        ..where((s) => s.deletedAt.isNull())
+        ..orderBy([(_) => OrderingTerm.asc(dLat * dLat + dLng * dLng)])
+        ..limit(400))
+      .watch();
 });
 
 final storeCountProvider = StreamProvider<int>((ref) {

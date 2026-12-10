@@ -69,22 +69,29 @@ class _VisitScreenState extends ConsumerState<VisitScreen> {
       repSnack(context, l.repPickCooperation, error: true);
       return;
     }
+    // Read everything before the GPS wait (up to 20 s): if the rep leaves the screen meanwhile,
+    // `ref` and the text field are gone and the check-out used to be dropped without a word.
+    final location = ref.read(locationServiceProvider);
+    final repo = ref.read(repRepositoryProvider);
+    final sync = ref.read(syncControllerProvider.notifier);
+    final coop = _coop;
+    final summary = _summary.text.trim();
     setState(() => _busy = true);
     try {
       Fix? fix;
       try {
-        fix = await ref.read(locationServiceProvider).current();
+        fix = await location.current();
       } on LocationException catch (e) {
         if (mounted) repSnack(context, locationErrorText(context, e), error: true);
       }
-      await ref.read(repRepositoryProvider).checkOut(
-            visitId: v.id,
-            lat: fix?.lat,
-            lng: fix?.lng,
-            cooperation: _coop,
-            summary: _summary.text.trim().isEmpty ? null : _summary.text.trim(),
-          );
-      ref.read(syncControllerProvider.notifier).afterLocalWrite();
+      await repo.checkOut(
+        visitId: v.id,
+        lat: fix?.lat,
+        lng: fix?.lng,
+        cooperation: coop,
+        summary: summary.isEmpty ? null : summary,
+      );
+      sync.afterLocalWrite();
       if (mounted) {
         repSnack(context, l.repVisitSaved);
         context.pop();

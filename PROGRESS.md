@@ -78,3 +78,15 @@ Flutter, same codebase; the phone build runs the rep app (plan 10), Windows prev
 - CI APK builds on GitHub (JDK 21); a separate x86_64 `MRJ-android-emulator` artifact runs on a PC emulator (Android 12 image, WHPX).
 - Sign-in through the Cloudflare tunnel works. Found and fixed: the first sync after sign-in never finished on a phone. `ref.read(thresholdsProvider.future)` never completes in Riverpod 3 when nothing watches the provider; sync and store check-in now read thresholds straight from the local DB (`readThresholds`), the add-store screen watches them, and `SyncController.run` always clears its busy state. Regression test: `test/sync_controller_test.dart`.
 - The quick tunnel URL died after a few hours ("Tunnel not found"); restarting it gives a new address that testers must enter again.
+
+### Field walk-through on the emulator (rep30, Hilla, 5000 stores)
+- Works end to end: sign-in, first sync, store list and phone search, add store (GPS, camera, contact,
+  duplicate warning with reason, photo upload), check-in radius, visit with photo and check-out, `visit_store`
+  task auto-completes, home numbers and targets, offline check-in/out then sync on reconnect.
+- Fixed: the "draft restored" snackbar never went away (Flutter keeps snackbars with an action) and hid the
+  Next button; the local DB had no `store_id` indexes, so list, search and detail scanned thousands of rows;
+  the search field took focus back (and the keyboard) on returning from a store; leaving the visit screen
+  while the check-out GPS fix was pending dropped the check-out silently; the map showed the list's newest
+  500 stores (and its search) instead of the stores around the rep. Tests: `test/rep_field_fixes_test.dart`.
+- Not built yet: server shifts and background tracking (shift is phone-only), manager view, Face ID gate,
+  store filters for size, category and last visit.

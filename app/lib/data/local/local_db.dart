@@ -197,6 +197,13 @@ class LocalDb extends _$LocalDb {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+          // A rep holds thousands of stores, visits and photos; without these every store list,
+          // search and detail query scans whole tables (seconds on a phone). Idempotent.
+          for (final t in ['store_contacts', 'visits', 'photos', 'tasks']) {
+            await customStatement('CREATE INDEX IF NOT EXISTS ${t}_store_id ON $t (store_id)');
+          }
+        },
       );
 }

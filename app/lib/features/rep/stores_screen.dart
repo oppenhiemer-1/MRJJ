@@ -61,6 +61,10 @@ class _RepStoresScreenState extends ConsumerState<RepStoresScreen> {
           TextField(
             controller: _search,
             onChanged: ref.read(storeQueryProvider.notifier).setText,
+            // Drop focus on any tap elsewhere (e.g. a store row), or it comes back with the
+            // keyboard when the rep returns from that store and hides the bottom tabs.
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+            textInputAction: TextInputAction.search,
             style: RepText.bodyLg(),
             cursorColor: BrandTokens.yellow,
             decoration: InputDecoration(
