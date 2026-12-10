@@ -663,5 +663,19 @@
   "repServerTitle": "Server address",
   "repServerBody": "For testing only: the address your admin sent you, such as https://xxxx.trycloudflare.com",
   "repServerInvalid": "Enter a valid address starting with https://",
-  "repServerReset": "Default address"
+  "repServerReset": "Default address",
+  "mgrTabMap": "Map",
+  "mgrTabReps": "Reps",
+  "mgrTabSummary": "Summary",
+  "mgrStoresTitle": "Stores",
+  "mgrStoreCount": "{n} stores",
+  "mgrNoStores": "No stores in your territories yet",
+  "mgrNoReps": "No reps in your team",
+  "mgrOfflineTitle": "You're offline",
+  "mgrOfflineBody": "The manager view needs a connection to the server. Check the network and try again.",
+  "mgrStaleBanner": "Offline — showing the last data loaded",
+  "mgrLoadFailed": "Couldn't load the data",
+  "mgrRating": "Rating {n} / 5",
+  "mgrLiveNow": "In the field now",
+  "mgrActiveShare": "{pct}% of the team visited stores"
 }

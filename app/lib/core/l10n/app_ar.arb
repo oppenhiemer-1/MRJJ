@@ -1402,5 +1402,40 @@
         "type": "String"
       }
     }
+  },
+  "mgrTabMap": "الخريطة",
+  "mgrTabReps": "المندوبون",
+  "mgrTabSummary": "الملخص",
+  "mgrStoresTitle": "المتاجر",
+  "mgrStoreCount": "{n} متجر",
+  "@mgrStoreCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgrNoStores": "لا توجد متاجر في مناطقك بعد",
+  "mgrNoReps": "لا يوجد مندوبون في فريقك",
+  "mgrOfflineTitle": "لا يوجد اتصال",
+  "mgrOfflineBody": "عرض المدير يعمل مع الاتصال بالخادم فقط. تحقق من الشبكة ثم أعد المحاولة.",
+  "mgrStaleBanner": "غير متصل — تعرض آخر بيانات تم تحميلها",
+  "mgrLoadFailed": "تعذر تحميل البيانات",
+  "mgrRating": "التقييم {n} / ٥",
+  "@mgrRating": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mgrLiveNow": "في الميدان الآن",
+  "mgrActiveShare": "{pct}٪ من الفريق زار متاجر",
+  "@mgrActiveShare": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
   }
 }

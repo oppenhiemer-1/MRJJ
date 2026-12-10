@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors.dart';
 import '../../../core/l10n/l10n_ext.dart';
 import '../../../core/theme/brand_tokens.dart';
 import '../../../widgets/brand_button.dart';
@@ -14,6 +15,7 @@ import '../../../widgets/liquid_progress.dart';
 import '../../../widgets/map_pins.dart';
 import '../../../widgets/states.dart';
 import '../../../widgets/status_pill.dart';
+import '../../manager/widgets/manager_ui.dart';
 import '../../rep/widgets/rep_ui.dart';
 
 /// Component gallery (Figma frame 3:32 "Component system"): every shared widget in its states.
@@ -96,6 +98,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const SizedBox(width: 240, child: RepLiquidBar(value: 0.35)),
           const SizedBox(width: 240, child: RepStepper(step: 1)),
           SizedBox(width: 240, child: RepCard(child: Text(l.sampleStoreName, style: RepText.titleLg()))),
+          SizedBox(width: 180, child: ManagerKpiCard(label: l.kpiVisits, value: context.n(42), note: l.kpiUp(context.pct(12)), noteColor: BrandTokens.success)),
+          SizedBox(width: 320, child: ManagerStaleBanner(error: ApiException('network', 'network'))),
+          SizedBox(width: 320, child: ManagerOffline(error: ApiException('network', 'network'), onRetry: _demo)),
         ]),
         const SizedBox(height: BrandTokens.sectionGap),
         _section(l.galleryStatuses, [
