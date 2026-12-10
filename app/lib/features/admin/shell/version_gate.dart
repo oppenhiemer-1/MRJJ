@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/app_mode.dart';
 import '../../../core/l10n/l10n_ext.dart';
 import '../../../core/theme/brand_tokens.dart';
 import '../../../data/models.dart';
@@ -10,6 +13,10 @@ import '../../../data/providers.dart';
 import '../../../widgets/brand_button.dart';
 
 final installedVersionProvider = FutureProvider<String>((ref) async => (await PackageInfo.fromPlatform()).version);
+
+/// The server's name for this app (plan 14): the admin app is 'windows'; the phone app is 'ios' or 'android'.
+final versionPlatformProvider = Provider<String>(
+    (ref) => ref.watch(appModeProvider) == AppMode.admin ? 'windows' : (Platform.isIOS ? 'ios' : 'android'));
 
 /// Compares dotted versions numerically ("1.10.0" > "1.9.3").
 int compareVersions(String a, String b) {
@@ -35,7 +42,7 @@ class VersionCheck {
 final versionCheckProvider = FutureProvider<VersionCheck>((ref) async {
   final installed = await ref.watch(installedVersionProvider.future);
   try {
-    final server = await ref.watch(adminApiProvider).appVersion('windows');
+    final server = await ref.watch(adminApiProvider).appVersion(ref.watch(versionPlatformProvider));
     if (compareVersions(installed, server.minSupported) < 0) return VersionCheck(VersionStatus.blocked, installed, server);
     if (compareVersions(installed, server.latest) < 0) return VersionCheck(VersionStatus.updateAvailable, installed, server);
     return VersionCheck(VersionStatus.ok, installed, server);
@@ -108,4 +115,28 @@ class UpdateRequired extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// The phone app's version check (plan 14), around the whole app: a full-screen block below
+/// min_supported, a dismissible banner above the app below latest. Offline it lets the app run.
+class PhoneVersionGate extends ConsumerWidget {
+  const PhoneVersionGate({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final check = ref.watch(versionCheckProvider).value;
+    if (check?.status == VersionStatus.blocked) {
+      return Material(
+        color: BrandTokens.ink,
+        child: SafeArea(child: Padding(padding: const EdgeInsets.all(BrandTokens.s24), child: UpdateRequired(check: check!))),
+      );
+    }
+    if (check?.status != VersionStatus.updateAvailable || ref.watch(_bannerDismissed)) return child;
+    return Column(children: [
+      const Material(color: BrandTokens.orange, child: SafeArea(bottom: false, child: UpdateBanner())),
+      Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
+    ]);
+  }
 }

@@ -403,6 +403,7 @@
   "fieldActive": "Active",
   "platformWindows": "Windows",
   "platformIos": "iPhone",
+  "platformAndroid": "Android",
   "fieldLatest": "Latest version",
   "fieldMinSupported": "Minimum supported",
   "fieldDownloadUrl": "Download URL",

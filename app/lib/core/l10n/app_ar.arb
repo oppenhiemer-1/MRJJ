@@ -801,6 +801,7 @@
   "fieldActive": "نشط",
   "platformWindows": "Windows",
   "platformIos": "iPhone",
+  "platformAndroid": "أندرويد",
   "fieldLatest": "أحدث إصدار",
   "fieldMinSupported": "أدنى إصدار مدعوم",
   "fieldDownloadUrl": "رابط التنزيل",

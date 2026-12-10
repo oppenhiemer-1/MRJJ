@@ -1,5 +1,6 @@
 <#
-  Builds the release app and packs dist/MRJ-Admin.msix, optionally code-signing everything.
+  Builds the release app and packs dist/MRJ-Admin.msix and a portable dist/MRJ-Admin-windows.zip,
+  optionally code-signing everything.
 
   Unsigned (Developer Mode installs only):
     powershell -ExecutionPolicy Bypass -File app\tool\build_msix.ps1 -ApiBase https://api.example.com
@@ -80,6 +81,20 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
   if ($cert) { Invoke-Sign @($msix) }
 
-  Get-Item $msix | Select-Object FullName, Length
+  # Portable copy (plan 14 fallback): unzip anywhere and run mrj.exe, no Developer Mode or install needed.
+  # The Visual C++ runtime goes next to the exe because a clean Windows may not have it.
+  $zip = Join-Path (Split-Path $msix) 'MRJ-Admin-windows.zip'
+  $stage = Join-Path ([IO.Path]::GetTempPath()) 'MRJ-Admin'
+  if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+  Copy-Item $release $stage -Recurse
+  foreach ($msixOnly in 'AppxManifest.xml', 'Images', 'resources.pri') { Remove-Item -Recurse -Force (Join-Path $stage $msixOnly) -ErrorAction SilentlyContinue }
+  foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+    Copy-Item (Join-Path $env:SystemRoot "System32\$dll") $stage
+  }
+  if (Test-Path $zip) { Remove-Item $zip }
+  Compress-Archive -Path $stage -DestinationPath $zip
+  Remove-Item -Recurse -Force $stage
+
+  Get-Item $msix, $zip | Select-Object FullName, Length
   if ($cert) { Get-AuthenticodeSignature (Join-Path $release 'mrj.exe'), $msix | Select-Object Path, Status }
 } finally { Pop-Location }
