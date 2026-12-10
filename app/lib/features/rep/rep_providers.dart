@@ -446,6 +446,9 @@ class SyncController extends Notifier<SyncState> {
 
   @override
   SyncState build() {
+    // Signing out rebuilds this idle, which disposes the signed-in build and its timers. They
+    // used to outlive the rep shell and throw every two minutes reading the missing rep.
+    if (!ref.watch(sessionProvider.select((s) => s.value != null))) return const SyncState();
     _periodic = Timer.periodic(const Duration(minutes: 2), (_) => unawaited(run()));
     _conn = Connectivity().onConnectivityChanged.listen((r) {
       if (!r.contains(ConnectivityResult.none)) unawaited(run());

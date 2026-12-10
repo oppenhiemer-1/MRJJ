@@ -185,3 +185,5 @@ Gaps found while writing the user guide, fixed:
 - Top search says "Search stores"; the gallery button is debug-only.
 - The phone server window no longer mentions trycloudflare, and the host shows left-to-right.
 - Tests: visit draft and auto-close (repository), the disclosure's battery step (3 widget tests), disabled-account login (server).
+- Sync triggers stop at sign-out (they kept firing and threw reading the missing rep); regression test in sync_controller_test. Android's tracking notification gets a proper status-bar icon.
+- Client decision: iPhone only. iOS build check runs on every push to main that touches the app.

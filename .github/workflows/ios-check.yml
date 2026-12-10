@@ -1,9 +1,14 @@
-# Proves the iPhone app compiles (unsigned) before it is built on the partner's Mac for TestFlight.
-# Manual only: macOS minutes count ten times against the free quota of a private repository.
+# Proves the iPhone app compiles (unsigned) before it is built for TestFlight.
+# The iPhone is the reps' phone, so every push to main that touches the app is checked. macOS
+# minutes are free while the repository is public; if it goes private they count ten times
+# against the free quota, so drop the push trigger then and run this by hand.
 name: iOS build check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/ios-check.yml']
 
 jobs:
   ios:

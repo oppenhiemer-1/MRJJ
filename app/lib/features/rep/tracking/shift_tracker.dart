@@ -79,6 +79,8 @@ class TrackingSource {
           notificationChannelName: n.channel,
           enableWakeLock: true,
           setOngoing: true,
+          // A white-on-transparent pin (res/drawable); the launcher icon showed as a white square.
+          notificationIcon: const AndroidResource(name: 'ic_stat_tracking'),
           color: BrandTokens.yellow,
         ),
       );
