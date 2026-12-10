@@ -44,9 +44,11 @@ export interface AppDeps {
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
-  // A reverse proxy or tunnel on this machine (cloudflared, Caddy) forwards the client's address in
-  // X-Forwarded-For; trusting loopback only means remote clients cannot spoof it. Login rate limits key on it.
-  const app = Fastify({ logger: deps.logger ?? false, bodyLimit: 5 * 1024 * 1024, trustProxy: '127.0.0.1,::1' });
+  // A reverse proxy or tunnel (cloudflared on this machine, or Caddy on the Docker network) forwards the
+  // client's address in X-Forwarded-For; login rate limits key on it. Only loopback and private addresses
+  // are trusted: in Docker, Caddy reaches the API from a private address and the API port is bound to
+  // 127.0.0.1, so remote clients cannot spoof it.
+  const app = Fastify({ logger: deps.logger ?? false, bodyLimit: 5 * 1024 * 1024, trustProxy: 'loopback,uniquelocal' });
   app.decorate('db', deps.db);
   app.decorate('cfg', deps.cfg);
   app.decorate('storage', deps.storage);

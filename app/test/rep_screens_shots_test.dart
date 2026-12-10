@@ -21,7 +21,9 @@ import 'package:mrj/data/models.dart';
 import 'package:mrj/data/providers.dart';
 import 'package:mrj/features/admin/shell/version_gate.dart';
 import 'package:mrj/features/rep/add_store/store_draft.dart';
+import 'package:mrj/features/rep/lock/app_lock.dart';
 import 'package:mrj/features/rep/login_screen.dart';
+import 'package:mrj/features/rep/privacy_screen.dart';
 import 'package:mrj/features/rep/rep_providers.dart';
 import 'package:mrj/features/rep/rep_routes.dart';
 import 'package:mrj/features/rep/services/device_services.dart';
@@ -271,6 +273,8 @@ void main() {
       .encode();
 
   testWidgets('01 login', (t) => shoot(t, '01_login', home: const RepLoginScreen()));
+  testWidgets('15 privacy policy', (t) => shoot(t, '15_privacy', home: const PrivacyScreen()));
+  testWidgets('16 app lock', (t) => shoot(t, '16_app_lock', home: const AppLockScreen(state: AppLockState(covered: true, locked: true, failed: true))));
   testWidgets('02 home', (t) => shoot(t, '02_home', path: RepRoutes.home));
   testWidgets('03 stores', (t) => shoot(t, '03_stores', path: RepRoutes.stores));
   testWidgets('05 add store location', (t) => shoot(t, '05_add_location', path: RepRoutes.newStore, draft: draft(0)));

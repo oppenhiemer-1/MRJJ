@@ -4,13 +4,14 @@ import android.Manifest
 import android.content.Context
 import android.os.BatteryManager
 import android.os.Build
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// FragmentActivity: local_auth shows the system fingerprint / screen-lock prompt (plan 10.1 app lock).
+class MainActivity : FlutterFragmentActivity() {
     // The engine outlives the screen: if the rep swipes the app away during a shift, the Dart side
     // keeps running under the location foreground service and the track continues (plan section 9).
     override fun provideFlutterEngine(context: Context): FlutterEngine {

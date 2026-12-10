@@ -493,6 +493,7 @@ List<(String, String, String)> _thresholds(L10n l) => [
       ('tracking_heartbeat_minutes', l.thrTrackingHeartbeat, l.unitMinutes),
       ('tracking_keep_days', l.thrTrackingKeepDays, l.unitDays),
       ('stale_store_days', l.thrStaleDays, l.unitDays),
+      ('app_lock_minutes', l.thrAppLock, l.unitMinutes),
     ];
 
 class _Thresholds extends ConsumerWidget {

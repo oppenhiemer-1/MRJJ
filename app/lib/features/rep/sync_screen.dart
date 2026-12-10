@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n_ext.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/providers.dart';
+import 'privacy_screen.dart';
 import 'rep_providers.dart';
 import 'tracking/shift_tracker.dart';
 import 'widgets/rep_ui.dart';
@@ -115,6 +116,8 @@ class SyncScreen extends ConsumerWidget {
             ),
           ]),
         ),
+        const SizedBox(height: RepTokens.sm),
+        const Center(child: PrivacyLink()),
       ],
     );
   }

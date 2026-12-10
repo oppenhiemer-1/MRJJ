@@ -87,5 +87,7 @@
 	</dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>يطلب التطبيق Face ID أو رمز الهاتف عند العودة إليه حتى لا يرى بيانات العمل غيرك. Face ID or your passcode is asked when you return to the app, so only you see the work data.</string>
 </dict>
 </plist>

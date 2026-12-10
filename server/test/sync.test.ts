@@ -131,6 +131,19 @@ describe('sync', () => {
     expect(anyStore).not.toHaveProperty('field_ts');
   });
 
+  it('delivers the app lock time to reps and passes on an admin change (plan 10.1)', async () => {
+    const repB = new Device(api(ctx.app, await token(ctx.app, 'repb')));
+    await repB.pull();
+    expect(Number(repB.rows.get('settings:app_lock_minutes')?.['value'])).toBe(5);
+    try {
+      expect((await w.admin.put('/settings/app_lock_minutes', { value: 2 })).status).toBe(200);
+      await repB.pull();
+      expect(Number(repB.rows.get('settings:app_lock_minutes')?.['value'])).toBe(2);
+    } finally {
+      await w.admin.put('/settings/app_lock_minutes', { value: 5 });
+    }
+  });
+
   it('rejects a bad op with a reason and still applies the ones behind it', async () => {
     const repA = api(ctx.app, await token(ctx.app, 'repa'));
     const bad = { op_id: crypto.randomUUID(), table: 'stores', row_id: crypto.randomUUID(), action: 'upsert', fields: storeFields('Elsewhere', w.t2, 1), client_updated_at: new Date().toISOString() };
