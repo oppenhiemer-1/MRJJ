@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:mrj/core/l10n/app_localizations.dart';
 import 'package:mrj/main.dart' as app;
 
@@ -125,6 +126,21 @@ void main() {
       await tap(find.text(l.repMap));
       await settle(6000); // map tiles
       await shot('map');
+
+      // Last: the store page's location line hands over to Waze, or to Apple Maps when Waze is
+      // missing (the simulator has no App Store, so Maps). The app goes to the background and draws
+      // no frames, so the test stops pumping; the host shoots a few seconds later, then brings the
+      // app back so the test can finish.
+      await t.binding.handlePopRoute();
+      await settle(1500);
+      await t.enterText(find.byType(EditableText).first, _store);
+      await settle(1500);
+      await tap(find.byWidgetPredicate((w) => w is Text && w.data == _store), seconds: 60);
+      await until(find.byIcon(Icons.directions));
+      await shot('store_location');
+      if (_shots.isNotEmpty) File('$_shots/${(++count).toString().padLeft(2, '0')}_location_tapped.delayed').writeAsStringSync('');
+      await t.tap(find.byIcon(Icons.directions).first, warnIfMissed: false);
+      await Future<void>.delayed(const Duration(seconds: 2));
     } catch (_) {
       await shot('failure');
       rethrow;

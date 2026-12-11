@@ -101,13 +101,21 @@ jobs:
         run: |
           SHOTS="$RUNNER_TEMP/shots"
           mkdir -p "$SHOTS"
-          # Screenshot service for the test: turns NN_name.request into NN_name.png.
+          # Screenshot service for the test: turns NN_name.request into NN_name.png. NN_name.delayed is
+          # for a shot after the app hands over to another app: wait, shoot, then bring the app back.
           (
             while true; do
               for r in "$SHOTS"/*.request; do
                 [ -e "$r" ] || continue
                 xcrun simctl io "$UDID" screenshot "${r%.request}.png" >/dev/null 2>&1
                 rm -f "$r"
+              done
+              for r in "$SHOTS"/*.delayed; do
+                [ -e "$r" ] || continue
+                rm -f "$r"
+                sleep 6
+                xcrun simctl io "$UDID" screenshot "${r%.delayed}.png" >/dev/null 2>&1
+                xcrun simctl launch "$UDID" iq.mrj.mobile >/dev/null 2>&1
               done
               sleep 0.3
             done
@@ -124,7 +132,8 @@ jobs:
           xcrun simctl privacy "$UDID" grant location-always iq.mrj.mobile
           for l in ar en; do plutil -p "$APP/$l.lproj/InfoPlist.strings"; done
           set +e
-          flutter drive -d "$UDID" --driver=test_driver/integration_test.dart \
+          # perl's alarm ends a hung drive (macOS has no timeout command).
+          perl -e 'alarm shift; exec @ARGV' 2400 flutter drive -d "$UDID" --driver=test_driver/integration_test.dart \
             --target=integration_test/iphone_tour_test.dart --use-application-binary="$APP" \
             "${DEFINES[@]}" 2>&1 | tee "$RUNNER_TEMP/tour.log"
           status=${PIPESTATUS[0]}
