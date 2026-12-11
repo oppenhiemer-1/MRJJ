@@ -1,14 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/env.dart';
+import '../../core/external_apps.dart';
 import '../../core/l10n/l10n_ext.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/local/local_db.dart';
@@ -172,7 +171,7 @@ class _StoreMapScreenState extends ConsumerState<StoreMapScreen> {
                     icon: Icons.directions,
                     expand: false,
                     kind: RepButtonKind.dark,
-                    onPressed: () => launchUrl(directionsUri(sel.lat, sel.lng), mode: LaunchMode.externalApplication),
+                    onPressed: () => openDirections(sel.lat, sel.lng),
                   ),
                 ]),
               ]),
@@ -182,8 +181,3 @@ class _StoreMapScreenState extends ConsumerState<StoreMapScreen> {
     );
   }
 }
-
-/// Driving directions in the phone's own maps app: Apple Maps on iPhone, Google Maps elsewhere.
-Uri directionsUri(double lat, double lng) => Platform.isIOS
-    ? Uri.parse('https://maps.apple.com/?daddr=$lat,$lng')
-    : Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lng');

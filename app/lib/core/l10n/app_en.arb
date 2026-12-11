@@ -708,5 +708,8 @@
   "privacySecurityTitle": "Security",
   "privacySecurityBody": "Passwords are stored on the server as one-way hashes that cannot be turned back into the password, each account is bound to one device, and the app asks for the phone's lock (fingerprint, Face ID or passcode) when you return to it after an absence.",
   "privacyContactTitle": "Contact",
-  "privacyContactBody": "For questions about this policy or your data, contact the company's management through your supervisor."
+  "privacyContactBody": "For questions about this policy or your data, contact the company's management through your supervisor.",
+  "repOpenLocation": "Open the location in Waze",
+  "whatsAppChat": "Message on WhatsApp",
+  "whatsAppFailed": "Couldn't open WhatsApp"
 }

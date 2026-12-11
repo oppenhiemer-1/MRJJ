@@ -120,3 +120,5 @@ Deviations from, or choices not spelled out in, MRJ_PLAN.md. One line each.
 - iOS CI runs on macos-26-intel: macos-latest (arm64) jobs were left unassigned for capacity on 2026-12-10.
 - iPhone releases are built, signed and uploaded to TestFlight by GitHub Actions (ios-release.yml) with an App Store Connect API key, so no Mac is needed; reps get the app by TestFlight first, then as an Unlisted App Store app.
 - The first iPhone release keeps the sslip.io server address (client decision, 2026-12-10); moving to an own domain later needs a new app build that every rep installs.
+- Store directions on the phone open Waze when it is installed, otherwise Apple Maps (client request 2026-12-11); tapping the location line on the store page does the same. Windows keeps Google Maps in the browser.
+- WhatsApp from Windows opens a chat with the store contact (WhatsApp Desktop, else wa.me / WhatsApp Web); the user types and sends there, and nothing is logged. Automatic or bulk sending would need the WhatsApp Business API (Meta business account, approved templates, per-message fees), so it is not built (client request 2026-12-11).

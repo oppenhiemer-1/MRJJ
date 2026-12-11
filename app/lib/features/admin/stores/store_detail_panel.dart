@@ -3,7 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/external_apps.dart';
 import '../../../core/l10n/l10n_ext.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/brand_tokens.dart';
 import '../../../data/models.dart';
 import '../../../data/providers.dart';
@@ -84,6 +86,10 @@ class _ContentState extends ConsumerState<_Content> {
     if (ok == true) widget.onChanged();
   }
 
+  Future<void> _whatsApp(String phone) async {
+    if (!await openWhatsApp(phone) && mounted) toast(context, context.l.whatsAppFailed, error: true);
+  }
+
   String _auditLabel(String a) => switch (a) {
         'insert' => context.l.auditInsert,
         'delete' => context.l.auditDelete,
@@ -143,9 +149,14 @@ class _ContentState extends ConsumerState<_Content> {
           const SizedBox(height: BrandTokens.s16),
           _Photos(photos: d.photos),
           section(l.storeInfo, [
-            for (final c in d.contacts)
+            for (final c in d.contacts) ...[
               line(l.contactLine(lookups.label('contact_role', c.roleCode, ar), c.fullName) + (c.isPrimary ? '  •  ${l.primaryContact}' : '')),
-            for (final c in d.contacts) line(l.phoneLine(c.phone)),
+              Row(children: [
+                // LRI/PDI keep the number left-to-right inside Arabic text.
+                Expanded(child: line(l.phoneLine('\u2066${displayPhone(c.phone)}\u2069'))),
+                BrandIconButton(icon: Icons.chat_outlined, size: 28, color: BrandTokens.success, tooltip: l.whatsAppChat, onPressed: () => _whatsApp(c.phone)),
+              ]),
+            ],
             if (r.address != null) line(l.addressLine(r.address!)),
             line(l.repLine(r.repName, lastVisit == null ? l.neverVisited : l.lastVisitAgo(context.ago(lastVisit)))),
             line(r.territory(ar)),

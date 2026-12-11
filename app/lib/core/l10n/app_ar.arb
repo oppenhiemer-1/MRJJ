@@ -1468,5 +1468,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "repOpenLocation": "فتح الموقع في Waze",
+  "whatsAppChat": "مراسلة عبر واتساب",
+  "whatsAppFailed": "تعذّر فتح واتساب"
 }

@@ -3,12 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/external_apps.dart';
 import '../../core/l10n/l10n_ext.dart';
 import '../../core/phone.dart';
 import '../../core/theme/brand_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../rep/store_map_screen.dart' show directionsUri;
 import '../rep/widgets/rep_ui.dart';
 import 'manager_providers.dart';
 import 'widgets/manager_ui.dart';
@@ -193,7 +193,7 @@ class _Body extends ConsumerWidget {
             label: l.repDirections,
             icon: Icons.directions,
             height: 56,
-            onPressed: () => launchUrl(directionsUri(s.lat, s.lng), mode: LaunchMode.externalApplication),
+            onPressed: () => openDirections(s.lat, s.lng),
           ),
         ),
       ]),

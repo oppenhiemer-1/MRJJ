@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/external_apps.dart';
 import '../../core/l10n/l10n_ext.dart';
 import '../../core/phone.dart';
 import '../../core/theme/brand_tokens.dart';
@@ -114,10 +115,29 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
                 const SizedBox(width: RepTokens.sm),
                 RepPill(label: context.statusLabel(store.status), color: RepPill.forStatus(store.status)),
               ]),
-              if ((store.address ?? '').isNotEmpty) ...[
-                const SizedBox(height: RepTokens.xs),
-                Text(store.address!, style: RepText.body()),
-              ],
+              const SizedBox(height: RepTokens.xs),
+              // The store's location: a tap opens Waze (Apple Maps when Waze is not installed).
+              Semantics(
+                button: true,
+                label: l.repOpenLocation,
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => openDirections(store.lat, store.lng),
+                  borderRadius: BorderRadius.circular(RepTokens.radiusControl),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: RepTokens.tap),
+                    child: Row(children: [
+                      const Icon(Icons.location_on, color: BrandTokens.yellow, size: 20),
+                      const SizedBox(width: RepTokens.sm),
+                      Expanded(
+                        child: Text((store.address ?? '').isEmpty ? l.repOpenLocation : store.address!, style: RepText.body(BrandTokens.white)),
+                      ),
+                      const SizedBox(width: RepTokens.sm),
+                      const Icon(Icons.directions, color: BrandTokens.yellow, size: 22),
+                    ]),
+                  ),
+                ),
+              ),
               if (store.status == 'rejected') ...[
                 const SizedBox(height: RepTokens.md),
                 RepCard(
