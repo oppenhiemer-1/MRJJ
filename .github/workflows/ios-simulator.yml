@@ -153,19 +153,7 @@ jobs:
           cat "$RUNNER_TEMP/record.log" 2>/dev/null || true
           exit $status
 
-      - name: Shrink the video
-        if: always()
-        run: |
-          V="$RUNNER_TEMP/video"
-          [ -s "$V/raw.mov" ] || { echo "No recording"; exit 0; }
-          command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1 || true
-          if command -v ffmpeg >/dev/null; then
-            # Phone-friendly size: 1280 px tall, 30 fps, no sound (the simulator records none).
-            ffmpeg -y -loglevel error -i "$V/raw.mov" -vf "scale=-2:1280,fps=30" -c:v libx264 -preset veryfast \
-              -crf 28 -pix_fmt yuv420p -movflags +faststart -an "$V/mrj-iphone-tour.mp4" && rm -f "$V/raw.mov"
-          fi
-          ls -la "$V"
-
+      # Uploads come before the shrink so nothing is lost if it misbehaves.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -178,6 +166,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          name: iphone-video-raw-${{ matrix.os }}
+          path: ${{ runner.temp }}/video/raw.mov
+          if-no-files-found: ignore
+
+      - name: Shrink the video
+        if: always()
+        timeout-minutes: 10
+        continue-on-error: true
+        run: |
+          V="$RUNNER_TEMP/video"
+          [ -s "$V/raw.mov" ] || { echo "No recording"; exit 0; }
+          # macOS's own converter: Homebrew's ffmpeg has no Intel bottles and builds for over an hour.
+          # The 1080p preset fits the portrait screen into 1080 px of height.
+          mkdir -p "$V/small"
+          avconvert --preset Preset1920x1080 --source "$V/raw.mov" --output "$V/small/mrj-iphone-tour.mp4" \
+            || avconvert --preset Preset1920x1080 --source "$V/raw.mov" --output "$V/small/mrj-iphone-tour.mov" || true
+          ls -laR "$V"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
           name: iphone-video-${{ matrix.os }}
-          path: ${{ runner.temp }}/video/*
+          path: ${{ runner.temp }}/video/small/*
           if-no-files-found: ignore
