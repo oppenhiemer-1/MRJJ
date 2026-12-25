@@ -1,6 +1,7 @@
 # Runs the real iPhone app on an iOS simulator against a local server with demo data, walks the
 # rep's main screens (app/integration_test/iphone_tour_test.dart) and keeps full-screen simulator
-# screenshots as the "iphone-screens" artifact. Needs no Apple account.
+# screenshots as the "iphone-screens" artifact, plus a screen recording of the walk as "iphone-video".
+# Needs no Apple account.
 # Push to the ios-sim branch, or run by hand. macOS minutes are free while the repo is public.
 name: iPhone simulator tour
 
@@ -103,8 +104,15 @@ jobs:
           mkdir -p "$SHOTS"
           # Screenshot service for the test: turns NN_name.request into NN_name.png. NN_name.delayed is
           # for a shot after the app hands over to another app: wait, shoot, then bring the app back.
+          # video.start (dropped once the app is up) starts the screen recording, stopped after the drive.
+          mkdir -p "$RUNNER_TEMP/video"
           (
             while true; do
+              if [ -e "$SHOTS/video.start" ]; then
+                xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/video/raw.mov" > "$RUNNER_TEMP/record.log" 2>&1 &
+                sleep 1.5
+                rm -f "$SHOTS/video.start"
+              fi
               for r in "$SHOTS"/*.request; do
                 [ -e "$r" ] || continue
                 xcrun simctl io "$UDID" screenshot "${r%.request}.png" >/dev/null 2>&1
@@ -123,7 +131,8 @@ jobs:
           flutter pub get
           flutter gen-l10n
           DEFINES=(--dart-define=API_BASE=http://127.0.0.1:8080 --dart-define=SHOTS_DIR="$SHOTS"
-            --dart-define=TOUR_PASSWORD="$TOUR_PASSWORD" --dart-define=TOUR_STORE="$TOUR_STORE")
+            --dart-define=TOUR_PASSWORD="$TOUR_PASSWORD" --dart-define=TOUR_STORE="$TOUR_STORE"
+            --dart-define=HOLD_MS=1500)
           # The tour is built once, installed and granted location before it starts (a grant made before
           # the app exists is lost, and the test cannot tap iOS's own prompt); flutter drive runs that app.
           flutter build ios --simulator --debug --target=integration_test/iphone_tour_test.dart "${DEFINES[@]}"
@@ -138,7 +147,24 @@ jobs:
             "${DEFINES[@]}" 2>&1 | tee "$RUNNER_TEMP/tour.log"
           status=${PIPESTATUS[0]}
           xcrun simctl io "$UDID" screenshot "$SHOTS/zz_end.png" >/dev/null 2>&1
+          # SIGINT makes simctl finish the movie file; wait for it to exit.
+          pkill -INT -f 'simctl io .* recordVideo' || true
+          for i in $(seq 1 30); do pgrep -f 'simctl io .* recordVideo' >/dev/null || break; sleep 1; done
+          cat "$RUNNER_TEMP/record.log" 2>/dev/null || true
           exit $status
+
+      - name: Shrink the video
+        if: always()
+        run: |
+          V="$RUNNER_TEMP/video"
+          [ -s "$V/raw.mov" ] || { echo "No recording"; exit 0; }
+          command -v ffmpeg >/dev/null || brew install ffmpeg >/dev/null 2>&1 || true
+          if command -v ffmpeg >/dev/null; then
+            # Phone-friendly size: 1280 px tall, 30 fps, no sound (the simulator records none).
+            ffmpeg -y -loglevel error -i "$V/raw.mov" -vf "scale=-2:1280,fps=30" -c:v libx264 -preset veryfast \
+              -crf 28 -pix_fmt yuv420p -movflags +faststart -an "$V/mrj-iphone-tour.mp4" && rm -f "$V/raw.mov"
+          fi
+          ls -la "$V"
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -148,3 +174,10 @@ jobs:
             ${{ runner.temp }}/shots/*.png
             ${{ runner.temp }}/server.log
             ${{ runner.temp }}/tour.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-video-${{ matrix.os }}
+          path: ${{ runner.temp }}/video/*
+          if-no-files-found: ignore

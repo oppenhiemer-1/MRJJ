@@ -1,6 +1,8 @@
 // Walks the rep's main screens in the real app on an iOS simulator, signed in against a local
 // server with demo data, and asks the host to take full-screen simulator screenshots: each shot
 // drops a `.request` file in SHOTS_DIR, which .github/workflows/ios-simulator.yml turns into a PNG.
+// Once the app is up it drops `video.start` and the host records the screen from then on; HOLD_MS
+// keeps each shown screen still for a moment so the recording is easy to follow.
 //
 // flutter test integration_test/iphone_tour_test.dart -d <simulator> --dart-define=API_BASE=...
 //   --dart-define=SHOTS_DIR=... --dart-define=TOUR_PASSWORD=... --dart-define=TOUR_STORE=...
@@ -17,6 +19,7 @@ const _shots = String.fromEnvironment('SHOTS_DIR');
 const _user = String.fromEnvironment('TOUR_USER', defaultValue: 'rep01');
 const _password = String.fromEnvironment('TOUR_PASSWORD');
 const _store = String.fromEnvironment('TOUR_STORE');
+const _hold = int.fromEnvironment('HOLD_MS');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -50,6 +53,15 @@ void main() {
       for (var i = 0; i < 100 && request.existsSync(); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
+      if (_hold > 0) await settle(_hold);
+    }
+
+    Future<void> startVideo() async {
+      if (_shots.isEmpty) return;
+      final start = File('$_shots/video.start')..writeAsStringSync('');
+      for (var i = 0; i < 100 && start.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
     }
 
     Future<void> tap(Finder f, {int seconds = 30}) async {
@@ -63,6 +75,7 @@ void main() {
     try {
       app.main(const []);
       await until(find.text(l.signIn), seconds: 60);
+      await startVideo();
       await shot('login');
 
       await t.enterText(find.byType(EditableText).at(0), _user);
